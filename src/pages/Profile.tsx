@@ -143,7 +143,7 @@ export default function Profile() {
                   Connecte-toi pour les garder et les retrouver partout (et reprendre ta place si tu changes de téléphone).
                 </p>
                 <Button type="button" variant="secondary" onClick={google} disabled={authBusy}>Continuer avec Google</Button>
-                <div className="flex items-center gap-2 font-pixel text-[10px] uppercase tracking-widest text-mist-d">
+                <div className="flex items-center gap-2 font-pixel text-[11px] uppercase tracking-widest text-mist-d">
                   <span className="h-0.5 flex-1 bg-night-3" />ou par e-mail<span className="h-0.5 flex-1 bg-night-3" />
                 </div>
                 {!codeSent ? (
@@ -160,7 +160,7 @@ export default function Profile() {
                   </form>
                 )}
                 {authError && <Note tone="danger">{authError}</Note>}
-                <p className="font-sans text-[11px] text-mist-d">
+                <p className="font-sans text-xs text-mist-d">
                   Pas de mot de passe. Première connexion = création du compte. Ton adresse sert uniquement à te connecter
                   (<Link to="/confidentialite" className="underline">confidentialité</Link>).
                 </p>
@@ -183,7 +183,7 @@ export default function Profile() {
 
           <Section title="Pseudo">
             <input className={inputClass} maxLength={20} placeholder="Ex. Marcel" value={nickname} onChange={(e) => setNickname(e.target.value)} />
-            <p className="mt-1 font-sans text-[11px] text-mist-d">Proposé automatiquement quand tu crées ou rejoins un salon.</p>
+            <p className="mt-1 font-sans text-xs text-mist-d">Proposé automatiquement quand tu crées ou rejoins un salon.</p>
           </Section>
 
           <Section title="Avatar">
@@ -197,7 +197,7 @@ export default function Profile() {
               {AVATARS.map((a, i) => (
                 <button key={a.id} type="button" onClick={() => setAvatar(i)} className={pick(avatar === i)} aria-label={a.name}>
                   <Avatar index={i} look={{ a: acc }} scale={2} />
-                  <span className="font-pixel text-[9px] uppercase">{a.name}</span>
+                  <span className="font-pixel text-[11px] uppercase">{a.name}</span>
                 </button>
               ))}
             </div>
@@ -207,7 +207,7 @@ export default function Profile() {
               {TUNICS.map((t, i) => (
                 <button key={t.name} type="button" onClick={() => setTunic(i)} className={pick(tunic === i)}>
                   <span className="block h-5 w-8 border-2 border-ink" style={{ background: t.color ?? AVATARS[avatar].color }} />
-                  <span className="font-pixel text-[9px] uppercase">{t.name}</span>
+                  <span className="font-pixel text-[11px] uppercase">{t.name}</span>
                 </button>
               ))}
             </div>
@@ -217,7 +217,7 @@ export default function Profile() {
               {ACCESSORIES.map((name, i) => (
                 <button key={name} type="button" onClick={() => setAcc(i)} className={pick(acc === i)}>
                   <Avatar index={avatar} look={{ a: i }} scale={2} />
-                  <span className="font-pixel text-[9px] uppercase leading-tight">{name}</span>
+                  <span className="font-pixel text-[11px] uppercase leading-tight">{name}</span>
                 </button>
               ))}
             </div>

@@ -22,8 +22,8 @@ function Tile({ label, value, sub }: { label: string; value: ReactNode; sub?: st
   return (
     <div className="px-frame p-2 text-center">
       <p className="font-display text-3xl font-bold text-paper">{value}</p>
-      <p className="font-pixel text-[10px] uppercase tracking-wider text-sand">{label}</p>
-      {sub && <p className="font-sans text-[10px] text-mist-d">{sub}</p>}
+      <p className="font-pixel text-[11px] uppercase tracking-wider text-sand">{label}</p>
+      {sub && <p className="font-sans text-xs text-mist-d">{sub}</p>}
     </div>
   )
 }
@@ -105,7 +105,7 @@ export default function Balance() {
                     </span>
                   </div>
                   <WinBar v={b.villageois} s={b.saboteurs} />
-                  <p className="mt-1 font-sans text-[11px] text-mist-d">
+                  <p className="mt-1 font-sans text-xs text-mist-d">
                     Villageois {pct(b.villageois, b.games)} % · Saboteurs {pct(b.saboteurs, b.games)} %
                   </p>
                 </li>

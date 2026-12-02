@@ -96,7 +96,7 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
               </button>
             ))}
           </div>
-          <p className="text-xs text-ink/60">Perdu : la mise est perdue. Gagné : tu récupères le double.</p>
+          <p className="text-xs text-ink/70">Perdu : la mise est perdue. Gagné : tu récupères le double.</p>
         </Options>
       )
     }
@@ -140,7 +140,7 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
 
           {action === 'don' && (
             <>
-              <p className="text-xs text-ink/60">Cadeau secret, reçu seulement si le receveur est aussi à la Taverne cette nuit. Sinon il échoue et tu gardes ton jeton.</p>
+              <p className="text-xs text-ink/70">Cadeau secret, reçu seulement si le receveur est aussi à la Taverne cette nuit. Sinon il échoue et tu gardes ton jeton.</p>
               <div className="flex flex-wrap gap-2">
                 {others.map((p) => playerChip(p, params.target === p.id, () => onChoose('taverne', { action: 'don', target: p.id })))}
               </div>
@@ -173,8 +173,8 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
               tokens < posteCost(saboteurs) ? null : playerChip(p, params.target === p.id, () => onChoose('poste_garde', { target: p.id })),
             )}
           </div>
-          {tokens < posteCost(saboteurs) && <p className="text-xs text-ink/60">Il te faut {jetons(posteCost(saboteurs))} pour enquêter.</p>}
-          <p className="text-xs text-ink/60">Tu apprends où ce joueur a passé la nuit.</p>
+          {tokens < posteCost(saboteurs) && <p className="text-xs text-ink/70">Il te faut {jetons(posteCost(saboteurs))} pour enquêter.</p>}
+          <p className="text-xs text-ink/70">Tu apprends où ce joueur a passé la nuit.</p>
         </Options>
       )
     }
@@ -209,7 +209,7 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
               {others.map((p) => playerChip(p, params.target === p.id, () => onChoose('mairie', { rig: 'boost', target: p.id })))}
             </div>
           )}
-          <p className="text-xs text-ink/60">
+          <p className="text-xs text-ink/70">
             Échec (jetons perdus) si un autre joueur est aussi à la Mairie cette nuit.
           </p>
         </Options>
@@ -236,7 +236,7 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
               </button>
             ))}
           </div>
-          <p className="text-xs text-ink/60">
+          <p className="text-xs text-ink/70">
             Casino : mises perdues. Taverne : rumeurs inversées. Poste de garde : lieu annoncé faux. Mairie : le tricheur reçoit une voix contre lui. Échec (jetons perdus) si un non-Saboteur reste en vie à la Planque. Deux Saboteurs sur le même lieu : un seul paie.
           </p>
         </Options>
@@ -256,9 +256,9 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
               </button>
             ))}
           </div>
-          {ghosts.length === 0 && <p className="text-xs text-ink/60">Aucun fantôme à interroger (les Saboteurs éliminés ne parlent pas).</p>}
-          {!canPay && <p className="text-xs text-ink/60">Il te faut {jetons(COSTS.cimetiere)} pour interroger un fantôme.</p>}
-          <p className="text-xs text-ink/60">Un fantôme peut mentir.</p>
+          {ghosts.length === 0 && <p className="text-xs text-ink/70">Aucun fantôme à interroger (les Saboteurs éliminés ne parlent pas).</p>}
+          {!canPay && <p className="text-xs text-ink/70">Il te faut {jetons(COSTS.cimetiere)} pour interroger un fantôme.</p>}
+          <p className="text-xs text-ink/70">Un fantôme peut mentir.</p>
         </Options>
       )
     }
@@ -283,7 +283,7 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
               </button>
             ))}
           </div>
-          {!canPay && <p className="text-xs text-ink/60">Il te faut {jetons(COSTS.cimetiere)} pour choisir une tombe.</p>}
+          {!canPay && <p className="text-xs text-ink/70">Il te faut {jetons(COSTS.cimetiere)} pour choisir une tombe.</p>}
         </Options>
       )
     }
@@ -380,7 +380,7 @@ function RumeurPicker({ show, others, tokens, targets, onToggle, onBuy, active, 
   const cost = valid ? rumeurCost(n, saboteurs) : small ? COSTS.rumeurSmall : COSTS.rumeur3
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs text-ink/60">
+      <p className="text-xs text-ink/70">
         {small
           ? `Un seul Saboteur dans la partie : choisis exactement 3 joueurs, tu sauras si au moins un Saboteur se cache parmi eux (${jetons(COSTS.rumeurSmall)}).`
           : `Choisis 2 ou 3 joueurs : tu sauras si au moins un Saboteur se cache parmi eux. Groupe de 3 : ${jetons(COSTS.rumeur3)}, groupe de 2 : ${jetons(COSTS.rumeur2)}.`}

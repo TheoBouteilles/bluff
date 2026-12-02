@@ -49,9 +49,9 @@ export default function GameRecap({ recap, players, meId, debug = false }: Props
             {withFeats.map(({ r, ids }) => (
               <li key={r.player_id}>
                 <p className="font-sans text-sm font-semibold">
-                  <Name id={r.player_id} />{r.player_id === meId && <span className="ml-1 text-ink/60">(toi)</span>}
+                  <Name id={r.player_id} />{r.player_id === meId && <span className="ml-1 text-ink/70">(toi)</span>}
                 </p>
-                {ids.length === 0 && <p className="mt-1 font-sans text-xs text-ink/60">Aucun exploit pour toi cette fois-ci.</p>}
+                {ids.length === 0 && <p className="mt-1 font-sans text-xs text-ink/70">Aucun exploit pour toi cette fois-ci.</p>}
                 <ul className="mt-1 flex flex-col gap-1.5">
                   {ids.map((id) => {
                     const t = getTrophy(id)
@@ -63,7 +63,7 @@ export default function GameRecap({ recap, players, meId, debug = false }: Props
                           <span className="block font-pixel text-[11px] uppercase tracking-wide">{t?.name ?? id}</span>
                           {t && <span className="block font-sans text-xs text-ink/70">{t.description}</span>}
                         </span>
-                        {isNew && <span className="shrink-0 border-2 border-ink bg-gold px-1.5 py-0.5 font-pixel text-[9px] uppercase tracking-wider">Nouveau</span>}
+                        {isNew && <span className="shrink-0 border-2 border-ink bg-gold px-1.5 py-0.5 font-pixel text-[11px] uppercase tracking-wider">Nouveau</span>}
                       </li>
                     )
                   })}
@@ -87,7 +87,7 @@ export default function GameRecap({ recap, players, meId, debug = false }: Props
             <li key={r.player_id} className="border-2 border-night-3 bg-night p-2">
               <div className="flex items-center justify-between gap-2">
                 <span className={`font-sans text-sm ${player(r.player_id)?.is_alive ? 'text-paper' : 'text-mist-d'}`}><Name id={r.player_id} /></span>
-                <span className="font-pixel text-[10px] uppercase tracking-wider text-mist-d">{fate(r)}</span>
+                <span className="font-pixel text-[11px] uppercase tracking-wider text-mist-d">{fate(r)}</span>
               </div>
               <div className="mt-1.5 flex flex-wrap gap-1.5">{statChips(r)}</div>
             </li>
@@ -192,7 +192,7 @@ function Awards({ recap, Name }: { recap: Recap; Name: (p: { id: string }) => Re
       <ul className="mt-2 grid grid-cols-2 gap-2">
         {awards.map((a) => (
           <li key={a.title} className="flex flex-col gap-0.5 border-2 border-night-3 bg-night p-2">
-            <span className="font-pixel text-[10px] uppercase tracking-wider text-gold">{a.icon} {a.title}</span>
+            <span className="font-pixel text-[11px] uppercase tracking-wider text-gold">{a.icon} {a.title}</span>
             <span className="font-sans text-sm text-paper">{a.b!.ids.map((id, i) => <span key={id}>{i > 0 && ', '}<Name id={id} /></span>)}</span>
             <span className="font-sans text-xs text-mist-d">{a.unit(a.b!.value)}</span>
           </li>

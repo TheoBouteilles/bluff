@@ -18,8 +18,8 @@ function Tile({ label, value, sub }: { label: string; value: ReactNode; sub?: st
   return (
     <div className="px-frame p-2 text-center">
       <p className="font-display text-3xl font-bold text-paper">{value}</p>
-      <p className="font-pixel text-[10px] uppercase tracking-wider text-sand">{label}</p>
-      {sub && <p className="font-sans text-[10px] text-mist-d">{sub}</p>}
+      <p className="font-pixel text-[11px] uppercase tracking-wider text-sand">{label}</p>
+      {sub && <p className="font-sans text-xs text-mist-d">{sub}</p>}
     </div>
   )
 }
@@ -159,8 +159,8 @@ export default function Stats() {
                       {at ? <span className="text-2xl leading-none">{t.emoji}</span> : <Px name="lock" scale={3} />}
                     </div>
                     <p className={`mt-1 font-pixel text-[11px] uppercase leading-tight tracking-wide ${at ? 'text-ink' : 'text-paper'}`}>{t.name}</p>
-                    <p className={`mt-1 font-sans text-[11px] leading-snug ${at ? 'text-ink/70' : 'text-mist-d'}`}>{t.description}</p>
-                    {at && <p className="mt-1 font-pixel text-[10px] text-gold-d">{new Date(at).toLocaleDateString('fr-FR')}</p>}
+                    <p className={`mt-1 font-sans text-xs leading-snug ${at ? 'text-ink/70' : 'text-mist-d'}`}>{t.description}</p>
+                    {at && <p className="mt-1 font-pixel text-[11px] text-gold-d">{new Date(at).toLocaleDateString('fr-FR')}</p>}
                   </li>
                 )
               })}

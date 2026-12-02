@@ -148,7 +148,7 @@ export default function PhaseTransition({ kind, round, players, deaths, eliminat
         </h2>
         {sub && <div className="animate-[tr-up_400ms_700ms_ease-out_both] max-w-xs font-sans text-sm text-mist">{sub}</div>}
       </div>
-      <p className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] font-pixel text-[10px] uppercase tracking-widest text-mist-d/70">Touche pour continuer</p>
+      <p className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] font-pixel text-[11px] uppercase tracking-widest text-mist-d/70">Touche pour continuer</p>
     </div>
   )
 }

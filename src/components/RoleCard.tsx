@@ -13,7 +13,7 @@ export default function RoleCard({ role, tokens, allies = [] }: Props) {
   const bg = paper ? 'bg-paper text-ink' : 'bg-blood-d text-paper'
   const band = { villageois: 'bg-sea text-paper', saboteurs: 'bg-blood text-paper', solitaires: 'bg-moss text-paper' }[role.team]
   const rule = paper ? 'border-ink/25' : 'border-paper/25'
-  const muted = paper ? 'text-ink/60' : 'text-paper/70'
+  const muted = paper ? 'text-ink/70' : 'text-paper/70'
 
   return (
     <div className="animate-pop" style={{ filter: 'drop-shadow(4px 4px 0 var(--color-ink))' }}>
@@ -36,13 +36,13 @@ export default function RoleCard({ role, tokens, allies = [] }: Props) {
         <div className={`mx-4 border-t-2 border-dashed ${rule}`} />
 
         <div className="space-y-3 px-4 py-4 font-sans text-sm">
-          <p><span className={`font-pixel text-[10px] uppercase tracking-wider ${paper ? 'text-sea' : 'text-gold'}`}>Pouvoir</span><br />{role.power}</p>
-          <p><span className={`font-pixel text-[10px] uppercase tracking-wider ${paper ? 'text-sea' : 'text-gold'}`}>Victoire</span><br />{role.victory}</p>
+          <p><span className={`font-pixel text-[11px] uppercase tracking-wider ${paper ? 'text-sea' : 'text-gold'}`}>Pouvoir</span><br />{role.power}</p>
+          <p><span className={`font-pixel text-[11px] uppercase tracking-wider ${paper ? 'text-sea' : 'text-gold'}`}>Victoire</span><br />{role.victory}</p>
         </div>
 
         {role.team === 'saboteurs' && (
           <div className="border-t-3 border-ink bg-ink/30 px-4 py-3 font-sans text-sm">
-            <p className="font-pixel text-[10px] uppercase tracking-wider text-gold">Tes complices</p>
+            <p className="font-pixel text-[11px] uppercase tracking-wider text-gold">Tes complices</p>
             {allies === null ? (
               <p className={muted}>Chargement…</p>
             ) : allies.length === 0 ? (

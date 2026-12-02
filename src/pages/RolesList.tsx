@@ -21,8 +21,8 @@ export default function RolesList() {
             <article key={r.id} className={`px-frame border-l-8 p-4 ${TEAM_STYLE[t.id].border}`}>
               <h3 className="font-display text-lg font-bold text-paper">{r.name}</h3>
               <p className="font-sans text-sm italic text-mist-d">{r.description}</p>
-              <p className="mt-2 font-sans text-sm"><span className="font-pixel text-[10px] uppercase tracking-wider text-gold">Pouvoir </span>{r.power}</p>
-              <p className="mt-1 font-sans text-sm"><span className="font-pixel text-[10px] uppercase tracking-wider text-gold">Victoire </span>{r.victory}</p>
+              <p className="mt-2 font-sans text-sm"><span className="font-pixel text-[11px] uppercase tracking-wider text-gold">Pouvoir </span>{r.power}</p>
+              <p className="mt-1 font-sans text-sm"><span className="font-pixel text-[11px] uppercase tracking-wider text-gold">Victoire </span>{r.victory}</p>
             </article>
           ))}
         </section>

@@ -11,6 +11,7 @@ import ResultPanel from '../components/ResultPannel'
 import RoleCard from '../components/RoleCard'
 import SolitairePanel from '../components/SolitairePanel'
 import Tip from '../components/Tip'
+import { useTips } from '../hooks/useTips'
 import RulesPanel from '../components/RulesPanel'
 import VotePanel from '../components/VotePannel'
 import { Button, Note, Screen, Tabs, TokenBadge, panelClass } from '../components/ui'
@@ -50,6 +51,7 @@ export default function Game() {
   const [tab, setTab] = useState<'action' | 'rules'>('action')
   // Volet « Mon rôle » au-dessus de la page du village : ouvert à la 1re nuit (découverte du rôle), replié ensuite
   const [roleOpen, setRoleOpen] = useState(true)
+  const tipsState = useTips()
   const [error, setError] = useState('')
   // Écran de transition en cours (seulement pour un changement de phase vécu en direct)
   const [transition, setTransition] = useState<{ kind: TransitionKind; key: string } | null>(null)
@@ -271,6 +273,16 @@ export default function Game() {
     hauntPct: (cfg.settings.ghost_haunt_on ?? 1) === 1 ? (cfg.settings.ghost_haunt_bonus_pct ?? 25) : null,
     onHaunt: hauntGhost,
   }
+  const tipList = room && target ? [
+    { id: 'role', show: !!(tIsMe && tab === 'action' && roleOpen && !target.is_bot && room.phase !== 'ended'), title: 'Ton rôle', body: 'Maintiens le bouton pour voir ton rôle, à l’abri des regards. Relâche pour le cacher.' },
+    { id: 'night', show: !!(tIsMe && tab === 'action' && room.phase === 'night' && target.is_alive), title: 'La nuit', body: 'Touche un bâtiment pour y passer la nuit, choisis une action puis valide. Tu peux revenir en arrière tant que la nuit n’est pas résolue.' },
+    { id: 'night_saboteur', show: !!(tIsMe && tab === 'action' && room.phase === 'night' && target.is_alive && secret?.team === 'saboteurs'), title: 'Saboteur', body: 'Là où vous êtes plus nombreux que les autres, quelqu’un meurt. Coordonne-toi avec tes complices… sans vous faire repérer ensemble trop souvent !' },
+    { id: 'host', show: !!(tIsMe && me.is_host && room.phase !== 'ended'), title: "Tu es l'hôte", body: 'C’est toi qui fais avancer la partie avec le bouton en bas de l’écran, une fois que tout le monde a validé.' },
+    { id: 'ghost', show: !!(tIsMe && tab === 'action' && room.phase === 'night' && !target.is_alive), title: 'Tu es un fantôme', body: 'Tu ne parles plus à la table. Chaque nuit, observe un vivant et désigne ton suspect : les vivants peuvent t’interroger au Cimetière. Fantôme Saboteur : hante un lieu sur la carte, là où tu penses qu’un allié ira.' },
+    { id: 'day', show: !!(tIsMe && tab === 'action' && room.phase === 'day'), title: "L'aube", body: 'Lis ton rapport, puis débattez à voix haute. Raconte ta nuit (vraie ou inventée), accuse, défends-toi : c’est le moment de bluffer !' },
+    { id: 'vote', show: !!(tIsMe && tab === 'action' && room.phase === 'vote' && target.is_alive), title: 'Le vote', body: 'Vote en secret pour éliminer un suspect, ou abstiens-toi. Seul le camp de l’éliminé sera révélé.' },
+  ] : []
+  const nextTip = tipList.find((t) => t.show && !tipsState.isSeen(t.id))
   const notReady =
     (room.phase === 'night' && !!progress && progress.played < progress.total) ||
     (room.phase === 'vote' && !!voteProgress && voteProgress.played < voteProgress.total)
@@ -305,7 +317,7 @@ export default function Game() {
         <div className="flex items-center gap-3">
           <Px name={room.phase === 'night' ? 'moon' : 'sun'} scale={3} className="animate-float" />
           <div>
-            <p className="font-pixel text-[10px] uppercase tracking-[0.2em] text-mist-d">Manche {room.round}</p>
+            <p className="font-pixel text-[11px] uppercase tracking-[0.2em] text-mist-d">Manche {room.round}</p>
             <p className="font-display text-2xl font-bold uppercase leading-none tracking-wider text-paper">
               {PHASE_LABEL[room.phase] ?? room.phase}
             </p>
@@ -356,42 +368,8 @@ export default function Game() {
         ]}
       />
 
-      {/* Astuces de prise en main : chacune ne s'affiche qu'une fois sur cet appareil */}
-      {tIsMe && me.is_host && room.phase !== 'ended' && (
-        <Tip id="host" title="Tu es l'hôte">
-          C’est toi qui fais avancer la partie avec le bouton en bas de l’écran, une fois que tout le monde a validé.
-        </Tip>
-      )}
-      {tIsMe && tab === 'action' && roleOpen && !target.is_bot && room.phase !== 'ended' && (
-        <Tip id="role" title="Ton rôle">
-          Maintiens le bouton pour voir ton rôle, à l’abri des regards. Relâche pour le cacher.
-        </Tip>
-      )}
-      {tIsMe && tab === 'action' && room.phase === 'night' && target.is_alive && (
-        <Tip id="night" title="La nuit">
-          Touche un bâtiment pour y passer la nuit, choisis une action puis valide. Tu peux revenir en arrière tant que la nuit n’est pas résolue.
-        </Tip>
-      )}
-      {tIsMe && tab === 'action' && room.phase === 'night' && target.is_alive && secret?.team === 'saboteurs' && (
-        <Tip id="night_saboteur" title="Saboteur">
-          Là où vous êtes plus nombreux que les autres, quelqu’un meurt. Coordonne-toi avec tes complices… sans vous faire repérer ensemble trop souvent !
-        </Tip>
-      )}
-      {tIsMe && tab === 'action' && room.phase === 'night' && !target.is_alive && (
-        <Tip id="ghost" title="Tu es un fantôme">
-          Tu ne parles plus à la table. Chaque nuit, observe un vivant et désigne ton suspect : les vivants peuvent t’interroger au Cimetière. Fantôme Saboteur : hante un lieu sur la carte, là où tu penses qu’un allié ira.
-        </Tip>
-      )}
-      {tIsMe && tab === 'action' && room.phase === 'day' && (
-        <Tip id="day" title="L'aube">
-          Lis ton rapport, puis débattez à voix haute. Raconte ta nuit (vraie ou inventée), accuse, défends-toi : c’est le moment de bluffer !
-        </Tip>
-      )}
-      {tIsMe && tab === 'action' && room.phase === 'vote' && target.is_alive && (
-        <Tip id="vote" title="Le vote">
-          Vote en secret pour éliminer un suspect, ou abstiens-toi. Seul le camp de l’éliminé sera révélé.
-        </Tip>
-      )}
+      {/* Astuces de prise en main : une seule à la fois (la suivante apparaît après « Compris »), chacune une fois par appareil */}
+      {nextTip && <Tip key={nextTip.id} id={nextTip.id} title={nextTip.title}>{nextTip.body}</Tip>}
 
       {tab === 'action' && secret?.team === 'solitaires' && room.phase !== 'ended' && (
         <SolitairePanel
@@ -489,7 +467,7 @@ export default function Game() {
       {error && <Note tone="danger">{error}</Note>}
 
       <section className={`${panelClass} mt-2 p-3`}>
-        <p className="mb-2 font-pixel text-[10px] uppercase tracking-[0.2em] text-mist-d">Joueurs ({players.length})</p>
+        <p className="mb-2 font-pixel text-[11px] uppercase tracking-[0.2em] text-mist-d">Joueurs ({players.length})</p>
         <ul className="flex flex-wrap gap-2">
           {players.map((p) => (
             <li key={p.id} className={`flex items-center gap-2 border-2 border-night-3 bg-night px-2 py-1 font-sans text-sm ${p.is_alive ? '' : 'opacity-70'}`}>

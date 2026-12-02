@@ -55,7 +55,7 @@ export default function JoinRoom() {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <Label>Ton pseudo</Label>
-            <Link to="/profil" className="flex items-center gap-2 font-pixel text-[10px] uppercase tracking-wider text-sand underline decoration-2 underline-offset-4">
+            <Link to="/profil" className="flex items-center gap-2 font-pixel text-[11px] uppercase tracking-wider text-sand underline decoration-2 underline-offset-4">
               {profile?.avatar != null && <Avatar index={profile.avatar} look={profile.look} scale={1} />} Mon avatar
             </Link>
           </div>

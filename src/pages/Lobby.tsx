@@ -76,7 +76,7 @@ export default function Lobby() {
       />
 
       <div className="px-frame-paper flex flex-col items-center gap-1 px-4 py-4 text-center">
-        <Label className="!text-ink/60">Code du salon</Label>
+        <Label className="!text-ink/70">Code du salon</Label>
         <p className="font-display text-6xl font-bold tracking-[0.25em] [text-shadow:3px_3px_0_var(--color-sand)]">{room.code}</p>
         <button onClick={share} className="mt-1 font-pixel text-[11px] uppercase tracking-wider text-sea underline decoration-2 underline-offset-4">
           {copied ? 'Lien copié ✓' : 'Partager le lien'}
@@ -91,7 +91,7 @@ export default function Lobby() {
               <Avatar index={p.avatar} look={p.look} kind="body" scale={2} />
               <span className="min-w-0 flex-1 font-sans text-sm leading-tight">
                 <span className="block truncate font-semibold text-paper">{p.nickname}</span>
-                <span className="block font-pixel text-[9px] uppercase tracking-wider text-mist-d">
+                <span className="block font-pixel text-[11px] uppercase tracking-wider text-mist-d">
                   {p.is_host ? 'Hôte' : p.is_bot ? 'Bot' : p.id === me?.id ? 'Toi' : 'Joueur'}
                 </span>
               </span>
@@ -104,7 +104,7 @@ export default function Lobby() {
             </li>
           ))}
           {Array.from({ length: Math.max(0, 4 - players.length) }).map((_, i) => (
-            <li key={`empty-${i}`} className="flex items-center justify-center border-2 border-dashed border-night-3 px-2 py-3 font-pixel text-[9px] uppercase tracking-wider text-mist-d">
+            <li key={`empty-${i}`} className="flex items-center justify-center border-2 border-dashed border-night-3 px-2 py-3 font-pixel text-[11px] uppercase tracking-wider text-mist-d">
               en attente…
             </li>
           ))}

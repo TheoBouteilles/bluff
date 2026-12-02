@@ -20,11 +20,11 @@ export default function LocationCard({ loc, mode = 'night', validated = false, c
           </p>
           <span className="flex items-center gap-2">
             {validated && (
-              <span className="flex items-center gap-1 border-2 border-moss bg-moss px-2 py-0.5 font-pixel text-[10px] uppercase tracking-wider text-paper">
+              <span className="flex items-center gap-1 border-2 border-moss bg-moss px-2 py-0.5 font-pixel text-[11px] uppercase tracking-wider text-paper">
                 <Px name="check" scale={1} /> Validé
               </span>
             )}
-            <span className={`border-2 px-2 py-0.5 font-pixel text-[10px] uppercase tracking-wider ${loc.visibleCrossing ? 'border-gold text-gold' : 'border-mist-d text-mist'}`}>
+            <span className={`border-2 px-2 py-0.5 font-pixel text-[11px] uppercase tracking-wider ${loc.visibleCrossing ? 'border-gold text-gold' : 'border-mist-d text-mist'}`}>
               {loc.visibleCrossing ? 'Lieu visible' : 'Lieu discret'}
             </span>
           </span>
@@ -35,8 +35,8 @@ export default function LocationCard({ loc, mode = 'night', validated = false, c
           <loc.icon className="mt-1 shrink-0 text-sea" size={26} strokeWidth={2.5} />
           <div>
             <h2 className="font-display text-3xl font-bold leading-none">{loc.name}</h2>
-            <p className="mt-2 font-sans text-sm italic text-ink/60">{loc.description}</p>
-            <p className="mt-1 font-sans text-xs text-ink/60">
+            <p className="mt-2 font-sans text-sm italic text-ink/70">{loc.description}</p>
+            <p className="mt-1 font-sans text-xs text-ink/70">
               {loc.visibleCrossing ? 'Tu verras qui s’y trouve, et ils te verront.' : 'Personne ne te voit, et tu ne vois personne.'}
             </p>
           </div>

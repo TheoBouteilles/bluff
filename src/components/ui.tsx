@@ -18,7 +18,7 @@ export const styles = {
 }
 
 export const inputClass =
-  'w-full px-inset bg-paper px-4 py-3 font-sans text-lg text-ink placeholder:text-ink/40 outline-none focus:[box-shadow:inset_3px_3px_0_0_rgb(0_0_0/0.35),0_0_0_3px_var(--color-gold)]'
+  'w-full px-inset bg-paper px-4 py-3 font-sans text-lg text-ink placeholder:text-ink/65 outline-none focus:[box-shadow:inset_3px_3px_0_0_rgb(0_0_0/0.35),0_0_0_3px_var(--color-gold)]'
 
 export const panelClass = 'px-frame'
 
@@ -72,7 +72,7 @@ export function Tabs<T extends string>({ value, items, onChange }: { value: T; i
 
 // Petit titre de section en capitales pixel
 export function Label({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <p className={`font-pixel text-[10px] uppercase tracking-[0.2em] text-mist-d ${className}`}>{children}</p>
+  return <p className={`font-pixel text-[11px] uppercase tracking-[0.2em] text-mist-d ${className}`}>{children}</p>
 }
 
 // Jeton d'or ; la clé relance l'animation de brillance à chaque changement de valeur

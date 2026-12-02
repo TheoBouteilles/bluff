@@ -27,7 +27,7 @@ function Line({ title, hint, children }: { title: string; hint?: string; childre
     <div className="flex items-center justify-between gap-3 border-b-2 border-dashed border-night-3 py-3 last:border-0">
       <div>
         <p className="font-pixel text-[12px] uppercase tracking-wide text-paper">{title}</p>
-        {hint && <p className="font-sans text-[11px] text-mist-d">{hint}</p>}
+        {hint && <p className="font-sans text-xs text-mist-d">{hint}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-2">{children}</div>
     </div>

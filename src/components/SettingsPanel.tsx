@@ -23,7 +23,7 @@ function Row({ def, value, editable, onChange }: { def: SettingDef; value: numbe
           {def.label}
           {changed && <span className="ml-1 text-gold" title="Modifié">•</span>}
         </p>
-        {def.hint && <p className="font-sans text-[11px] leading-snug text-mist-d">{def.hint}</p>}
+        {def.hint && <p className="font-sans text-xs leading-snug text-mist-d">{def.hint}</p>}
       </div>
       {editable ? (
         <div className="flex shrink-0 items-center gap-1.5">
@@ -52,7 +52,7 @@ export default function SettingsPanel({ settings, editable, onChange, onReset }:
     <details className="px-frame p-4">
       <summary className="flex cursor-pointer items-center justify-between gap-2">
         <span className="font-display text-xl font-bold uppercase tracking-wider text-paper">Réglages de la partie</span>
-        <span className="font-pixel text-[10px] uppercase tracking-wider text-mist-d">
+        <span className="font-pixel text-[11px] uppercase tracking-wider text-mist-d">
           {totalChanged > 0 ? `${totalChanged} modifié${totalChanged > 1 ? 's' : ''}` : 'Par défaut'}
           {!editable && ' · choisis par l’hôte'}
         </span>
@@ -68,7 +68,7 @@ export default function SettingsPanel({ settings, editable, onChange, onReset }:
                 <span className="font-pixel text-[12px] uppercase tracking-wide text-sand">
                   <span className="mr-2 inline-block transition-transform group-open:rotate-90">▸</span>{g.title}
                 </span>
-                {n > 0 && <span className="font-pixel text-[10px] uppercase text-gold">{n} modifié{n > 1 ? 's' : ''}</span>}
+                {n > 0 && <span className="font-pixel text-[11px] uppercase text-gold">{n} modifié{n > 1 ? 's' : ''}</span>}
               </summary>
               <ul className="divide-y-2 divide-dashed divide-night-3 px-3 pb-2">
                 {visible.map((def) => (
