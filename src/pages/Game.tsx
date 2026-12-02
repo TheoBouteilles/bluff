@@ -12,9 +12,8 @@ import RoleCard from '../components/RoleCard'
 import SolitairePanel from '../components/SolitairePanel'
 import Tip from '../components/Tip'
 import { useTips } from '../hooks/useTips'
-import RulesPanel from '../components/RulesPanel'
 import VotePanel from '../components/VotePannel'
-import { Button, Note, Screen, Tabs, TokenBadge, panelClass } from '../components/ui'
+import { Button, Note, Screen, panelClass } from '../components/ui'
 import { Avatar, Px } from '../components/Px'
 import { saboteurTotal } from '../data/costs'
 import { getRole } from '../data/roles'
@@ -33,6 +32,8 @@ import { useFinalRoles, useVoteChoices, useVoteProgress, useVoteResults } from '
 import { advancePhase, cancelNightAction, setNightDraft, cancelVote, errorMessage, resetRoom, setGhostHaunt, setGhostHint, setGhostTomb, setOpportunistSide, submitGhostWatch, submitNightAction, submitVote } from '../lib/api'
 import type { NightParams } from '../lib/api'
 import SoundButton from '../components/SoundOptions'
+import RulesButton from '../components/RulesButton'
+import HiddenTokens from '../components/HiddenTokens'
 import { useMusic } from '../hooks/useAudio'
 import { playSfx } from '../lib/audio'
 import { useWakeLock } from '../lib/pwa'
@@ -48,7 +49,6 @@ export default function Game() {
   const round = room?.round ?? 0
   const { secrets, ready, reload } = useSecrets(players.map((p) => p.id), playing, `${round}-${room?.phase}`)
   const [viewAs, setViewAs] = useState<string | null>(null)
-  const [tab, setTab] = useState<'action' | 'rules'>('action')
   // Volet « Mon rôle » au-dessus de la page du village : ouvert à la 1re nuit (découverte du rôle), replié ensuite
   const [roleOpen, setRoleOpen] = useState(true)
   const tipsState = useTips()
@@ -274,13 +274,13 @@ export default function Game() {
     onHaunt: hauntGhost,
   }
   const tipList = room && target ? [
-    { id: 'role', show: !!(tIsMe && tab === 'action' && roleOpen && !target.is_bot && room.phase !== 'ended'), title: 'Ton rôle', body: 'Maintiens le bouton pour voir ton rôle, à l’abri des regards. Relâche pour le cacher.' },
-    { id: 'night', show: !!(tIsMe && tab === 'action' && room.phase === 'night' && target.is_alive), title: 'La nuit', body: 'Touche un bâtiment pour y passer la nuit, choisis une action puis valide. Tu peux revenir en arrière tant que la nuit n’est pas résolue.' },
-    { id: 'night_saboteur', show: !!(tIsMe && tab === 'action' && room.phase === 'night' && target.is_alive && secret?.team === 'saboteurs'), title: 'Saboteur', body: 'Là où vous êtes plus nombreux que les autres, quelqu’un meurt. Coordonne-toi avec tes complices… sans vous faire repérer ensemble trop souvent !' },
+    { id: 'role', show: !!(tIsMe && roleOpen && !target.is_bot && room.phase !== 'ended'), title: 'Ton rôle', body: 'Maintiens le bouton pour voir ton rôle, à l’abri des regards. Relâche pour le cacher.' },
+    { id: 'night', show: !!(tIsMe && room.phase === 'night' && target.is_alive), title: 'La nuit', body: 'Touche un bâtiment pour y passer la nuit, choisis une action puis valide. Tu peux revenir en arrière tant que la nuit n’est pas résolue.' },
+    { id: 'night_saboteur', show: !!(tIsMe && room.phase === 'night' && target.is_alive && secret?.team === 'saboteurs'), title: 'Saboteur', body: 'Là où vous êtes plus nombreux que les autres, quelqu’un meurt. Coordonne-toi avec tes complices… sans vous faire repérer ensemble trop souvent !' },
     { id: 'host', show: !!(tIsMe && me.is_host && room.phase !== 'ended'), title: "Tu es l'hôte", body: 'C’est toi qui fais avancer la partie avec le bouton en bas de l’écran, une fois que tout le monde a validé.' },
-    { id: 'ghost', show: !!(tIsMe && tab === 'action' && room.phase === 'night' && !target.is_alive), title: 'Tu es un fantôme', body: 'Tu ne parles plus à la table. Chaque nuit, observe un vivant et désigne ton suspect : les vivants peuvent t’interroger au Cimetière. Fantôme Saboteur : hante un lieu sur la carte, là où tu penses qu’un allié ira.' },
-    { id: 'day', show: !!(tIsMe && tab === 'action' && room.phase === 'day'), title: "L'aube", body: 'Lis ton rapport, puis débattez à voix haute. Raconte ta nuit (vraie ou inventée), accuse, défends-toi : c’est le moment de bluffer !' },
-    { id: 'vote', show: !!(tIsMe && tab === 'action' && room.phase === 'vote' && target.is_alive), title: 'Le vote', body: 'Vote en secret pour éliminer un suspect, ou abstiens-toi. Seul le camp de l’éliminé sera révélé.' },
+    { id: 'ghost', show: !!(tIsMe && room.phase === 'night' && !target.is_alive), title: 'Tu es un fantôme', body: 'Tu ne parles plus à la table. Chaque nuit, observe un vivant et désigne ton suspect : les vivants peuvent t’interroger au Cimetière. Fantôme Saboteur : hante un lieu sur la carte, là où tu penses qu’un allié ira.' },
+    { id: 'day', show: !!(tIsMe && room.phase === 'day'), title: "L'aube", body: 'Lis ton rapport, puis débattez à voix haute. Raconte ta nuit (vraie ou inventée), accuse, défends-toi : c’est le moment de bluffer !' },
+    { id: 'vote', show: !!(tIsMe && room.phase === 'vote' && target.is_alive), title: 'Le vote', body: 'Vote en secret pour éliminer un suspect, ou abstiens-toi. Seul le camp de l’éliminé sera révélé.' },
   ] : []
   const nextTip = tipList.find((t) => t.show && !tipsState.isSeen(t.id))
   const notReady =
@@ -288,7 +288,6 @@ export default function Game() {
     (room.phase === 'vote' && !!voteProgress && voteProgress.played < voteProgress.total)
 
   const PHASE_LABEL: Record<string, string> = { night: 'Nuit', day: 'Jour', vote: 'Vote', result: 'Résultat', ended: 'Fin de partie' }
-  const TAB_LABEL: Record<string, string> = { night: 'Ma nuit', day: 'Aube et débat', vote: 'Mon vote', result: 'Résultat', ended: 'Fin' }
   const alivePlayers = players.filter((p) => p.is_alive)
   const resultOfRound = voteResults.find((v) => v.round === room.round)
   const teamRevealed = (id: string) => voteResults.find((v) => v.eliminated_id === id)?.eliminated_team
@@ -313,23 +312,13 @@ export default function Game() {
           onDone={closeTransition}
         />
       )}
-      <div className={`${panelClass} flex items-center justify-between px-3 py-2`}>
-        <div className="flex items-center gap-3">
-          <Px name={room.phase === 'night' ? 'moon' : 'sun'} scale={3} className="animate-float" />
-          <div>
-            <p className="font-pixel text-[11px] uppercase tracking-[0.2em] text-mist-d">Manche {room.round}</p>
-            <p className="font-display text-2xl font-bold uppercase leading-none tracking-wider text-paper">
-              {PHASE_LABEL[room.phase] ?? room.phase}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          {room.phase_ends_at && (
-            <span className={`font-display text-2xl tabular-nums ${secondsLeft <= 10 ? 'animate-blink-slow text-blood' : 'text-sand'}`}>
-              {mm}:{ss}
-            </span>
-          )}
-          {secret && <TokenBadge count={secret.tokens} />}
+      {/* En-tête : rien de secret ni de propre à la manche, seulement les outils (code du salon, règles, son) */}
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-pixel text-[12px] uppercase tracking-[0.2em] text-mist-d">
+          Salon <span className="text-sand">{room.code}</span>
+        </p>
+        <div className="flex items-center gap-2">
+          <RulesButton settings={cfg.settings} />
           <SoundButton />
         </div>
       </div>
@@ -359,19 +348,31 @@ export default function Game() {
         </div>
       )}
 
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        items={[
-          { id: 'action', label: TAB_LABEL[room.phase] ?? 'Action' },
-          { id: 'rules', label: 'Règles' },
-        ]}
-      />
+      {/* Manche et phase, juste au-dessus du contenu ; jetons masqués (maintenir pour voir) */}
+      <div className={`${panelClass} flex items-center justify-between gap-3 px-3 py-2`}>
+        <div className="flex items-center gap-3">
+          <Px name={room.phase === 'night' ? 'moon' : 'sun'} scale={3} className="animate-float" />
+          <div>
+            <p className="font-pixel text-[11px] uppercase tracking-[0.2em] text-mist-d">Manche {room.round}</p>
+            <h1 className="font-display text-2xl font-bold uppercase leading-none tracking-wider text-paper">
+              {PHASE_LABEL[room.phase] ?? room.phase}
+            </h1>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          {room.phase_ends_at && (
+            <span className={`font-display text-2xl tabular-nums ${secondsLeft <= 10 ? 'animate-blink-slow text-blood' : 'text-sand'}`}>
+              {mm}:{ss}
+            </span>
+          )}
+          {secret && room.phase !== 'ended' && <HiddenTokens key={tId} count={secret.tokens} open={target.is_bot} />}
+        </div>
+      </div>
 
       {/* Astuces de prise en main : une seule à la fois (la suivante apparaît après « Compris »), chacune une fois par appareil */}
       {nextTip && <Tip key={nextTip.id} id={nextTip.id} title={nextTip.title}>{nextTip.body}</Tip>}
 
-      {tab === 'action' && secret?.team === 'solitaires' && room.phase !== 'ended' && (
+      {secret?.team === 'solitaires' && room.phase !== 'ended' && (
         <SolitairePanel
           secret={secret}
           alive={target.is_alive}
@@ -382,7 +383,7 @@ export default function Game() {
         />
       )}
 
-      {tab === 'action' && room.phase !== 'ended' && (
+      {room.phase !== 'ended' && (
         <section className={`${panelClass} p-3`}>
           <button
             type="button"
@@ -417,9 +418,7 @@ export default function Game() {
         </section>
       )}
 
-      {tab === 'rules' ? (
-        <RulesPanel settings={cfg.settings} />
-      ) : room.phase === 'ended' ? (
+      {room.phase === 'ended' ? (
         <EndPanel roomId={room.id} meId={me.id} debug={room.debug} winner={room.winner} roles={finalRoles} players={players} />
       ) : room.phase === 'result' ? (
         <ResultPanel result={resultOfRound} players={players} />
