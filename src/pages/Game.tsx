@@ -47,7 +47,9 @@ export default function Game() {
   const round = room?.round ?? 0
   const { secrets, ready, reload } = useSecrets(players.map((p) => p.id), playing, `${round}-${room?.phase}`)
   const [viewAs, setViewAs] = useState<string | null>(null)
-  const [tab, setTab] = useState<'role' | 'action' | 'rules'>('role')
+  const [tab, setTab] = useState<'action' | 'rules'>('action')
+  // Volet « Mon rôle » au-dessus de la page du village : ouvert à la 1re nuit (découverte du rôle), replié ensuite
+  const [roleOpen, setRoleOpen] = useState(true)
   const [error, setError] = useState('')
   // Écran de transition en cours (seulement pour un changement de phase vécu en direct)
   const [transition, setTransition] = useState<{ kind: TransitionKind; key: string } | null>(null)
@@ -152,9 +154,9 @@ export default function Game() {
     return () => clearInterval(id)
   }, [expired, room?.id, room?.phase, room?.round])
 
-  // Dès la 2e manche, ou le jour, on ouvre directement l'onglet d'action
+  // Dès le premier jour, le volet du rôle se replie (il reste à un appui)
   useEffect(() => {
-    if (room && (room.phase !== 'night' || room.round > 1)) setTab('action')
+    if (room && (room.phase !== 'night' || room.round > 1)) setRoleOpen(false)
   }, [room?.phase, room?.round])
 
   if (state === 'loading') {
@@ -349,7 +351,6 @@ export default function Game() {
         value={tab}
         onChange={setTab}
         items={[
-          { id: 'role', label: 'Mon rôle' },
           { id: 'action', label: TAB_LABEL[room.phase] ?? 'Action' },
           { id: 'rules', label: 'Règles' },
         ]}
@@ -361,7 +362,7 @@ export default function Game() {
           C’est toi qui fais avancer la partie avec le bouton en bas de l’écran, une fois que tout le monde a validé.
         </Tip>
       )}
-      {tIsMe && tab === 'role' && !target.is_bot && (
+      {tIsMe && tab === 'action' && roleOpen && !target.is_bot && room.phase !== 'ended' && (
         <Tip id="role" title="Ton rôle">
           Maintiens le bouton pour voir ton rôle, à l’abri des regards. Relâche pour le cacher.
         </Tip>
@@ -403,26 +404,43 @@ export default function Game() {
         />
       )}
 
+      {tab === 'action' && room.phase !== 'ended' && (
+        <section className={`${panelClass} p-3`}>
+          <button
+            type="button"
+            onClick={() => setRoleOpen((o) => !o)}
+            aria-expanded={roleOpen}
+            className="flex w-full items-center justify-between gap-2 font-pixel text-[11px] uppercase tracking-[0.2em] text-mist hover:text-paper"
+          >
+            <span className="flex items-center gap-2"><Px name="lock" scale={1} /> Mon rôle</span>
+            <span className={`text-gold transition-transform ${roleOpen ? 'rotate-90' : ''}`}>▸</span>
+          </button>
+          {roleOpen && (
+            <div className="mt-3">
+              {!ready ? (
+                <p className="text-center text-mist-d">Chargement…</p>
+              ) : !secret || !role ? (
+                <div className="flex flex-col items-center gap-3 text-center">
+                  <p className="text-mist-d">Rôle introuvable pour le moment.</p>
+                  <Button variant="secondary" onClick={reload}>Réessayer</Button>
+                </div>
+              ) : target.is_bot ? (
+                <div className="flex flex-col gap-2">
+                  <p className="text-center text-sm text-mist-d">Vue debug de {target.nickname} (affichage direct)</p>
+                  <RoleCard role={role} tokens={secret.tokens} allies={allies} />
+                </div>
+              ) : (
+                <HoldToReveal>
+                  <RoleCard role={role} tokens={secret.tokens} allies={allies} />
+                </HoldToReveal>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
       {tab === 'rules' ? (
         <RulesPanel settings={cfg.settings} />
-      ) : tab === 'role' ? (
-        !ready ? (
-          <p className="text-center text-mist-d">Chargement…</p>
-        ) : !secret || !role ? (
-          <div className="flex flex-col items-center gap-3 text-center">
-            <p className="text-mist-d">Rôle introuvable pour le moment.</p>
-            <Button variant="secondary" onClick={reload}>Réessayer</Button>
-          </div>
-        ) : target.is_bot ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-center text-sm text-mist-d">Vue debug de {target.nickname} (affichage direct)</p>
-            <RoleCard role={role} tokens={secret.tokens} allies={allies} />
-          </div>
-        ) : (
-          <HoldToReveal>
-            <RoleCard role={role} tokens={secret.tokens} allies={allies} />
-          </HoldToReveal>
-        )
       ) : room.phase === 'ended' ? (
         <EndPanel roomId={room.id} meId={me.id} debug={room.debug} winner={room.winner} roles={finalRoles} players={players} />
       ) : room.phase === 'result' ? (
