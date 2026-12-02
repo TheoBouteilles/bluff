@@ -371,6 +371,20 @@ begin
   if exists (select 1 from public.night_deaths where room_id = rid) then
     raise exception 'ÉCHEC [hantise] : bonus appliqué alors que le fantôme hantait un autre lieu'; end if; ok := ok + 1;
 
+  ---------------------------------------------------------------------------
+  -- 12. Rejoindre avec un profil dont l'avatar est déjà pris dans le salon (migration 0025)
+  ---------------------------------------------------------------------------
+  r := pg_temp.mkroom('TQKA', 1); rid := r[1];                              -- T1 a l'avatar 0
+  perform set_config('request.jwt.claims', json_build_object('sub',
+    (select id from auth.users order by created_at offset 1 limit 1), 'role', 'authenticated')::text, true);
+  perform public.save_my_profile('Victor', 0, null, null);                   -- même avatar que T1
+  v_txt := (public.join_room('TQKA', 'Victor'))->>'player_id';
+  if (select avatar from public.players where id = v_txt::uuid) = 0 then
+    raise exception 'ÉCHEC [avatar pris] : deux joueurs avec le même avatar'; end if; ok := ok + 1;
+  perform public.save_my_profile(null, 0, null, null);                       -- ne doit pas échouer
+  if (select avatar from public.players where id = v_txt::uuid) = 0 then
+    raise exception 'ÉCHEC [avatar pris] : profil appliqué sur un avatar déjà pris'; end if; ok := ok + 1;
+
   raise exception 'TESTS OK : % vérifications réussies (transaction annulée)', ok;
 end $tests$;
 
