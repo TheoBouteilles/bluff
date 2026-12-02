@@ -13,7 +13,7 @@ import SolitairePanel from '../components/SolitairePanel'
 import Tip from '../components/Tip'
 import { useTips } from '../hooks/useTips'
 import VotePanel from '../components/VotePannel'
-import { Button, Note, Screen, panelClass } from '../components/ui'
+import { Button, Note, Screen, TokenBadge, panelClass } from '../components/ui'
 import { Avatar, Px } from '../components/Px'
 import { saboteurTotal } from '../data/costs'
 import { getRole } from '../data/roles'
@@ -33,7 +33,6 @@ import { advancePhase, cancelNightAction, setNightDraft, cancelVote, errorMessag
 import type { NightParams } from '../lib/api'
 import SoundButton from '../components/SoundOptions'
 import RulesButton from '../components/RulesButton'
-import HiddenTokens from '../components/HiddenTokens'
 import { useMusic } from '../hooks/useAudio'
 import { playSfx } from '../lib/audio'
 import { useWakeLock } from '../lib/pwa'
@@ -348,7 +347,7 @@ export default function Game() {
         </div>
       )}
 
-      {/* Manche et phase, juste au-dessus du contenu ; jetons masqués (maintenir pour voir) */}
+      {/* Manche et phase, juste au-dessus du contenu, avec les jetons */}
       <div className={`${panelClass} flex items-center justify-between gap-3 px-3 py-2`}>
         <div className="flex items-center gap-3">
           <Px name={room.phase === 'night' ? 'moon' : 'sun'} scale={3} className="animate-float" />
@@ -365,7 +364,7 @@ export default function Game() {
               {mm}:{ss}
             </span>
           )}
-          {secret && room.phase !== 'ended' && <HiddenTokens key={tId} count={secret.tokens} open={target.is_bot} />}
+          {secret && room.phase !== 'ended' && <TokenBadge count={secret.tokens} />}
         </div>
       </div>
 
