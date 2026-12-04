@@ -73,6 +73,9 @@ export default function Demo() {
       <SolitairePanel secret={{ player_id: 'p4', role_id: 'capitaliste', team: 'solitaires', tokens: 6 }} alive canAct goal={10} switchCost={2} onSide={noop} />
       <RoleCard role={SOLO_ROLES[1]} tokens={3} />
       <SolitairePanel secret={{ player_id: 'p4', role_id: 'opportuniste', team: 'solitaires', tokens: 3, side: 'saboteurs' }} alive canAct goal={10} switchCost={2} onSide={noop} />
+      <RoleCard role={SOLO_ROLES[2]} tokens={2} />
+      <SolitairePanel secret={{ player_id: 'p4', role_id: 'fou', team: 'solitaires', tokens: 2 }} alive canAct goal={10} switchCost={2} onSide={noop} />
+      <SolitairePanel secret={{ player_id: 'p4', role_id: 'fou', team: 'solitaires', tokens: 2, solo_won: true }} alive={false} canAct={false} goal={10} switchCost={2} onSide={noop} />
       <SettingsPanel settings={{ solitaires_on: 1, timers_on: 0, capitaliste_goal: 12 }} editable onChange={noop} onReset={noop} />
       <NightPanel player={me} others={players.filter((p) => p.is_alive && p.id !== me.id)} tokens={3} saboteurs={2} isSaboteur choice={undefined} closed={['casino', 'cimetiere']} ghosts={[players[3]]} namedCemetery allyInfo={[{ name: 'Jeanne', location: 'taverne', validated: false }]} onValidate={noop} onCancel={noop} />
       <GhostPanel mode="night" round={2} self={players[3]} report={{ ghost: true, watches: [], suspect: null, tomb: null, haunt }} players={players} onWatch={noop} onHint={noop} tombCount={3} onTomb={noop} namedCemetery isSaboteur hauntPct={25} onHaunt={setHaunt} />

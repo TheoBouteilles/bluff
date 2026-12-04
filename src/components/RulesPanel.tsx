@@ -1,5 +1,6 @@
 import { LOCATIONS } from '../data/locations'
 import { DEFAULT_SETTINGS } from '../data/settings'
+import { SOLO_ROLES } from '../data/roles'
 import { panelClass } from './ui'
 
 type Props = { settings: Record<string, number> }
@@ -19,9 +20,14 @@ const List = ({ items }: { items: string[] }) => (
   </ul>
 )
 
+// « Le Fou du village » → « le Fou du village » (au milieu d'une phrase)
+const lowName = (r: { name: string }) => r.name.charAt(0).toLowerCase() + r.name.slice(1)
+
 // Toutes les règles du jeu, avec les valeurs réelles des réglages du salon
 export default function RulesPanel({ settings }: Props) {
   const s = (k: string) => settings[k] ?? DEFAULT_SETTINGS[k]
+  // Solitaires cochés par l'hôte (réglages solo_<rôle>_on)
+  const solos = SOLO_ROLES.filter((r) => s(`solo_${r.id}_on`) === 1)
   const j = (n: number) => `${n} jeton${n > 1 ? 's' : ''}`
   const costs: Record<string, string> = {
     casino: `Mise de 0 à ${s('casino_max')} jetons, ${s('casino_win_pct')} % de chance de gagner le double.`,
@@ -120,12 +126,15 @@ export default function RulesPanel({ settings }: Props) {
       </Section>
 
       <Section title="Solitaires (en option)">
-        {s('solitaires_on') === 1 ? (
+        {s('solitaires_on') === 1 && solos.length > 0 ? (
           <List items={[
-            `1 Solitaire à partir de ${s('solitaire1_min_players')} joueurs, 2 à partir de ${s('solitaire2_min_players')} (tirés parmi le Capitaliste et l’Opportuniste). Ils remplacent des Villageois.`,
+            solos.length > 1
+              ? `1 Solitaire à partir de ${s('solitaire1_min_players')} joueurs, 2 à partir de ${s('solitaire2_min_players')}, tirés parmi ${solos.map(lowName).join(', ').replace(/, ([^,]*)$/, ' et $1')}. Ils remplacent des Villageois.`
+              : `1 Solitaire à partir de ${s('solitaire1_min_players')} joueurs : ${lowName(solos[0])}. Il remplace un Villageois.`,
             'Ils jouent les lieux comme les Villageois (mêmes jetons), peuvent être tués la nuit, passent pour innocents aux rumeurs et comptent parmi les « autres » face aux Saboteurs. Leur victoire est personnelle et s’ajoute à celle du camp gagnant.',
-            `Capitaliste : gagne dès qu’il détient ${j(s('capitaliste_goal'))}, même s’il meurt ensuite.`,
-            `Opportuniste : parie en secret sur un camp (premier choix gratuit, puis ${j(s('opportuniste_switch_cost'))} par changement, la nuit). Gagne s’il est en vie à la fin et que son camp l’emporte.`,
+            ...(s('solo_capitaliste_on') === 1 ? [`Capitaliste : gagne dès qu’il détient ${j(s('capitaliste_goal'))}, même s’il meurt ensuite.`] : []),
+            ...(s('solo_opportuniste_on') === 1 ? [`Opportuniste : parie en secret sur un camp (premier choix gratuit, puis ${j(s('opportuniste_switch_cost'))} par changement, la nuit). Gagne s’il est en vie à la fin et que son camp l’emporte.`] : []),
+            ...(s('solo_fou_on') === 1 ? ['Fou du village : gagne s’il est éliminé au vote par le village (départage et tirage au sort compris). La partie continue sans lui. Tué la nuit, il a perdu.'] : []),
           ]} />
         ) : (
           <p>Pas de Solitaire dans cette partie.</p>

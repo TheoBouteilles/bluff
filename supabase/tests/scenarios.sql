@@ -385,6 +385,37 @@ begin
   if (select avatar from public.players where id = v_txt::uuid) = 0 then
     raise exception 'ÉCHEC [avatar pris] : profil appliqué sur un avatar déjà pris'; end if; ok := ok + 1;
 
+  ---------------------------------------------------------------------------
+  -- 13. Fou du village et choix des rôles neutres (migration 0026)
+  ---------------------------------------------------------------------------
+  r := pg_temp.mkroom('TQLA', 8, '{"solo_capitaliste_on": 0, "solo_opportuniste_on": 0}');
+  perform pg_temp.as_player(r[2]); perform public.start_game(r[1]);
+  select count(*), min(s.role_id) into v_int, v_txt from public.player_secrets s join public.players p on p.id = s.player_id
+  where p.room_id = r[1] and s.team = 'solitaires';
+  if v_int <> 1 or v_txt <> 'fou' then
+    raise exception 'ÉCHEC [rôles neutres] : % Solitaire(s) (%) au lieu du seul Fou', v_int, v_txt; end if; ok := ok + 1;
+
+  r := pg_temp.mkroom('TQLB', 8, '{"solo_capitaliste_on": 0, "solo_opportuniste_on": 0, "solo_fou_on": 0}');
+  perform pg_temp.as_player(r[2]); perform public.start_game(r[1]);
+  select count(*) into v_int from public.player_secrets s join public.players p on p.id = s.player_id
+  where p.room_id = r[1] and s.team = 'solitaires';
+  if v_int <> 0 then raise exception 'ÉCHEC [rôles neutres] : % Solitaire(s) alors qu’aucun rôle n’est coché', v_int; end if; ok := ok + 1;
+
+  -- Fou éliminé au vote : victoire personnelle, la partie continue
+  r := pg_temp.mkroom('TQLC', 8); rid := r[1];
+  perform pg_temp.as_player(r[2]); perform public.start_game(rid);
+  perform pg_temp.set_role(r[2], 'saboteur_simple'); perform pg_temp.set_role(r[3], 'saboteur_simple');
+  perform pg_temp.set_role(r[4], 'fou'); perform pg_temp.set_role(r[5], 'villageois_simple');
+  for i in 6..9 loop perform pg_temp.set_role(r[i], 'villageois_simple'); end loop;
+  update public.rooms set phase = 'vote' where id = rid;
+  insert into public.votes (room_id, round, voter_id, target_id) values
+    (rid, 1, r[5], r[4]), (rid, 1, r[6], r[4]), (rid, 1, r[7], r[4]), (rid, 1, r[8], r[2]);
+  perform public.resolve_vote(rid);
+  select solo_won into v_bool from public.player_secrets where player_id = r[4];
+  if not v_bool then raise exception 'ÉCHEC [Fou] : éliminé au vote sans victoire personnelle'; end if; ok := ok + 1;
+  select phase into v_txt from public.rooms where id = rid;
+  if v_txt <> 'result' then raise exception 'ÉCHEC [Fou] : phase % au lieu de result (la partie doit continuer)', v_txt; end if; ok := ok + 1;
+
   raise exception 'TESTS OK : % vérifications réussies (transaction annulée)', ok;
 end $tests$;
 

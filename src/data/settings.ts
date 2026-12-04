@@ -1,5 +1,5 @@
 // Réglages modifiables par l'hôte dans le salon. Bornes et valeurs par défaut : alignées sur
-// supabase/migrations/0023_reglages_parties_tests.sql (dernières versions de game_param et setting_bounds).
+// supabase/migrations/0026_fou_du_village.sql (dernières versions de game_param et setting_bounds).
 export type SettingDef = {
   key: string
   label: string
@@ -26,11 +26,14 @@ export const SETTING_GROUPS: SettingGroup[] = [
         hint: '0 = automatique (1 jusqu’à 5 joueurs, 2 à partir de 6)',
         format: (n) => (n === 0 ? 'Auto' : String(n)),
       },
-      { key: 'solitaires_on', label: 'Solitaires', min: 0, max: 1, default: 1, format: yesNo, hint: 'Capitaliste et Opportuniste, à la place de Villageois' },
+      { key: 'solitaires_on', label: 'Solitaires', min: 0, max: 1, default: 1, format: yesNo, hint: 'Rôles neutres, à la place de Villageois' },
       { key: 'solitaire1_min_players', label: '1 Solitaire à partir de', min: 4, max: 10, unit: ' j.', default: 7, showIf: (s) => s('solitaires_on') === 1 },
       { key: 'solitaire2_min_players', label: '2 Solitaires à partir de', min: 4, max: 10, unit: ' j.', default: 8, showIf: (s) => s('solitaires_on') === 1 },
-      { key: 'capitaliste_goal', label: 'Capitaliste : objectif (jetons)', min: 3, max: 30, default: 10, hint: 'Victoire acquise dès qu’il détient ce nombre de jetons', showIf: (s) => s('solitaires_on') === 1 },
-      { key: 'opportuniste_switch_cost', label: 'Opportuniste : changer de camp (jetons)', min: 0, max: 9, default: 2, hint: 'Le premier choix est gratuit', showIf: (s) => s('solitaires_on') === 1 },
+      { key: 'solo_capitaliste_on', label: 'Inclure le Capitaliste', min: 0, max: 1, default: 1, format: yesNo, showIf: (s) => s('solitaires_on') === 1 },
+      { key: 'solo_opportuniste_on', label: 'Inclure l’Opportuniste', min: 0, max: 1, default: 1, format: yesNo, showIf: (s) => s('solitaires_on') === 1 },
+      { key: 'solo_fou_on', label: 'Inclure le Fou du village', min: 0, max: 1, default: 1, format: yesNo, hint: 'Gagne s’il est éliminé au vote', showIf: (s) => s('solitaires_on') === 1 },
+      { key: 'capitaliste_goal', label: 'Capitaliste : objectif (jetons)', min: 3, max: 30, default: 10, hint: 'Victoire acquise dès qu’il détient ce nombre de jetons', showIf: (s) => s('solitaires_on') === 1 && s('solo_capitaliste_on') === 1 },
+      { key: 'opportuniste_switch_cost', label: 'Opportuniste : changer de camp (jetons)', min: 0, max: 9, default: 2, hint: 'Le premier choix est gratuit', showIf: (s) => s('solitaires_on') === 1 && s('solo_opportuniste_on') === 1 },
     ],
   },
   {

@@ -43,6 +43,25 @@ export default function SolitairePanel({ secret, alive, canAct, goal, switchCost
     )
   }
 
+  if (secret.role_id === 'fou') {
+    return (
+      <section className="px-frame border-l-8 border-moss p-4">
+        <Label>Ton objectif de Fou du village</Label>
+        {secret.solo_won ? (
+          <p className="mt-2 font-display text-2xl font-bold text-gold">
+            <Px name="crown" scale={2} className="mr-2 align-[-2px]" />Le village t’a éliminé, ta victoire est acquise !
+          </p>
+        ) : alive ? (
+          <p className="mt-1 font-sans text-sm text-mist">
+            Te faire éliminer au vote par le village. Parais suspect le jour, mais évite les Saboteurs la nuit : tué la nuit, tu perds.
+          </p>
+        ) : (
+          <p className="mt-1 font-sans text-sm text-mist-d">Tué la nuit : ton objectif est manqué.</p>
+        )}
+      </section>
+    )
+  }
+
   if (secret.role_id !== 'opportuniste') return null
   const side = secret.side ?? null
   const cost = side ? switchCost : 0

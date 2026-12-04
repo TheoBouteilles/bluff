@@ -30,6 +30,12 @@ export const SOLO_ROLES: Role[] = [
     power: 'Parie en secret sur un camp (Villageois ou Saboteurs). Premier choix gratuit, puis chaque changement coûte des jetons, la nuit seulement. Il peut être tué la nuit et passe pour innocent aux rumeurs.',
     victory: 'Être en vie à la fin de la partie et avoir parié sur le camp vainqueur.',
   },
+  {
+    id: 'fou', name: 'Le Fou du village', team: 'solitaires',
+    description: 'Illuminé qui rêve de finir sur la place publique.',
+    power: 'Aucun pouvoir : il joue les lieux comme tout le monde et doit paraître suspect sans se faire tuer la nuit. Il peut être tué la nuit et passe pour innocent aux rumeurs.',
+    victory: 'Être éliminé au vote par le village (départage compris). Sa victoire est alors acquise et la partie continue sans lui. Tué la nuit, il a perdu.',
+  },
 ]
 
 export const TEAM_STYLE: Record<TeamId, { label: string; text: string; border: string }> = {

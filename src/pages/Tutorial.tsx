@@ -123,7 +123,7 @@ const STEPS: Step[] = [
       <>
         <P><span className="text-[#7fb3e0]">Villageois</span> : quand il ne reste plus aucun Saboteur.</P>
         <P><span className="text-[#e8847c]">Saboteurs</span> : quand ils sont aussi nombreux que les autres (avec une dernière chance au vote).</P>
-        <P>À partir de 7 joueurs, des <span className="text-[#8fd6c2]">Solitaires</span> peuvent jouer leur propre partie : le {SOLO_ROLES[0].name} (fortune) et l’{SOLO_ROLES[1].name.replace(/^L’/, '')} (miser sur le bon camp).</P>
+        <P>À partir de 7 joueurs, des <span className="text-[#8fd6c2]">Solitaires</span> peuvent jouer leur propre partie : le {SOLO_ROLES[0].name.replace(/^Le /, '')} (fortune), l’{SOLO_ROLES[1].name.replace(/^L’/, '')} (miser sur le bon camp) et le {SOLO_ROLES[2].name.replace(/^Le /, '')} (se faire éliminer au vote).</P>
       </>
     ),
   },
