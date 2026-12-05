@@ -10,7 +10,17 @@ export const AVATARS = [
   { id: 'dauphin', name: 'Dauphin', emoji: '🐬', color: '#4aa8d8' },
   { id: 'raton', name: 'Raton', emoji: '🦝', color: '#8f8a84' },
   { id: 'dragon', name: 'Dragon', emoji: '🐲', color: '#c93b3b' },
+  // 10 et plus : débloqués par un trophée (AVATAR_UNLOCK), jamais attribués au hasard (pick_avatar : 0-9)
+  { id: 'chat', name: 'Chat noir', emoji: '🐈‍⬛', color: '#3b3748' },
 ]
+
+// Trophée qui débloque chaque avatar ; aligné sur save_my_profile en SQL (migration 0028)
+export const AVATAR_UNLOCK: Record<number, string> = { 10: 'neuf_vies' }
+
+export const avatarFor = (trophyId: string): number | undefined => {
+  const e = Object.entries(AVATAR_UNLOCK).find(([, t]) => t === trophyId)
+  return e ? Number(e[0]) : undefined
+}
 
 // Apparence personnalisée (profil) : calques générés par tools/px/build_looks.py dans public/px/looks/.
 // Indices alignés sur tools/px/looks.py et clean_look() en SQL (migrations 0021 et 0027).

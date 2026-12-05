@@ -101,6 +101,15 @@ A['dragon'] = dict(
           {5: '......y..y......'}],
 )
 
+# Avatar à débloquer : trophée « Neuf vies » (src/data/avatars.ts : AVATAR_UNLOCK, migration 0028)
+A['chat'] = dict(
+    name='Chat noir', b='#3b3748', x='#6a6480', y='#d8e84a',
+    face=[{0: '..k.........k...', 1: '..kbk.......kbk.', 2: '..kbpk.....kpbk.', 3: '..kbbbk...kbbbk.'},
+          {6: '....yky..yky....', 7: '....yky..yky....'},
+          {9: '.ww....pp....ww.', 10: '......kxxk......', 11: '.......kk.......'}],
+    eyes=False,
+)
+
 
 def palette(a):
     return {'k': INK, 'b': a['b'], 'd': shade(a['b'], 0.72), 'l': shade(a['b'], 1.35), 'w': WHITE,

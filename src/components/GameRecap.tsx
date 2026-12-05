@@ -7,7 +7,7 @@ import { LOCATIONS } from '../data/locations'
 import { TEAM_STYLE } from '../data/roles'
 import type { TeamId } from '../data/roles'
 import { getTrophy } from '../data/trophies'
-import { ACCESSORIES, accessoryFor } from '../data/avatars'
+import { ACCESSORIES, AVATARS, accessoryFor, avatarFor } from '../data/avatars'
 import type { GameRecap as Recap, RecapPlayer } from '../lib/api'
 import type { Player } from '../types'
 
@@ -58,6 +58,7 @@ export default function GameRecap({ recap, players, meId, debug = false }: Props
                     const t = getTrophy(id)
                     const isNew = r.new_trophies.includes(id)
                     const cosmetic = isNew ? accessoryFor(id) : undefined
+                    const newAvatar = isNew ? avatarFor(id) : undefined
                     const pl = player(r.player_id)
                     return (
                       <li key={id} className="flex items-center gap-3 border-2 border-ink/20 bg-paper-2 px-2 py-1.5">
@@ -65,6 +66,13 @@ export default function GameRecap({ recap, players, meId, debug = false }: Props
                         <span className="min-w-0 flex-1">
                           <span className="block font-pixel text-[11px] uppercase tracking-wide">{t?.name ?? id}</span>
                           {t && <span className="block font-sans text-xs text-ink/70">{t.description}</span>}
+                          {newAvatar !== undefined && (
+                            <span className="mt-1 flex items-center gap-1.5 font-sans text-xs font-semibold text-ink">
+                              <Avatar index={newAvatar} scale={1} />
+                              Nouveau personnage : {AVATARS[newAvatar].name}
+                              {r.player_id === meId && <Link to="/profil" className="underline decoration-2 underline-offset-2">le choisir ▸</Link>}
+                            </span>
+                          )}
                           {cosmetic !== undefined && (
                             <span className="mt-1 flex items-center gap-1.5 font-sans text-xs font-semibold text-ink">
                               <Avatar index={pl?.avatar ?? 0} look={{ ...(pl?.look ?? {}), a: cosmetic }} scale={1} />

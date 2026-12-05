@@ -8,7 +8,7 @@ import { getMyStats } from '../lib/api'
 import { useProfile } from '../hooks/useProfile'
 import type { MyStats } from '../lib/api'
 import { TROPHIES } from '../data/trophies'
-import { ACCESSORIES, accessoryFor } from '../data/avatars'
+import { ACCESSORIES, AVATARS, accessoryFor, avatarFor } from '../data/avatars'
 import { LOCATIONS } from '../data/locations'
 import { TEAM_STYLE, getRole } from '../data/roles'
 import type { TeamId } from '../data/roles'
@@ -163,6 +163,9 @@ export default function Stats() {
                     <p className={`mt-1 font-sans text-xs leading-snug ${at ? 'text-ink/70' : 'text-mist-d'}`}>{t.description}</p>
                     {accessoryFor(t.id) !== undefined && (
                       <p className={`mt-1 font-sans text-xs font-semibold ${at ? 'text-ink' : 'text-mist'}`}>🎁 {ACCESSORIES[accessoryFor(t.id)!]}</p>
+                    )}
+                    {avatarFor(t.id) !== undefined && (
+                      <p className={`mt-1 font-sans text-xs font-semibold ${at ? 'text-ink' : 'text-mist'}`}>🎁 Personnage : {AVATARS[avatarFor(t.id)!].name}</p>
                     )}
                     {at && <p className="mt-1 font-pixel text-[11px] text-gold-d">{new Date(at).toLocaleDateString('fr-FR')}</p>}
                   </li>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Px } from './Px'
 import { TEAM_STYLE } from '../data/roles'
 import type { PlayerSecret } from '../types'
-import { Label } from './ui'
+import { Button, Label } from './ui'
 
 type Side = 'villageois' | 'saboteurs'
 
@@ -18,6 +18,7 @@ type Props = {
 // Objectif personnel d'un Solitaire, affiché au-dessus de son action (privé, sur son écran)
 export default function SolitairePanel({ secret, alive, canAct, goal, switchCost, onSide }: Props) {
   const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<Side | null>(null) // changement de camp en attente de validation
 
   if (secret.role_id === 'capitaliste') {
     const pct = Math.min(100, Math.round((100 * secret.tokens) / Math.max(1, goal)))
@@ -67,11 +68,19 @@ export default function SolitairePanel({ secret, alive, canAct, goal, switchCost
   const cost = side ? switchCost : 0
   const enough = secret.tokens >= cost
 
-  async function pick(s: Side) {
-    if (busy || s === side) return
-    if (side && !window.confirm(`Changer de camp pour ${switchCost} jeton${switchCost > 1 ? 's' : ''} ?`)) return
+  const jetons = (n: number) => `${n} jeton${n > 1 ? 's' : ''}`
+
+  async function commit(s: Side) {
     setBusy(true)
-    try { await onSide(s) } finally { setBusy(false) }
+    try { await onSide(s); setPending(null) } finally { setBusy(false) }
+  }
+
+  // Premier pari gratuit : direct ; changement payant : à valider
+  function pick(s: Side) {
+    if (busy) return
+    if (s === side) { setPending(null); return }
+    if (side) setPending(pending === s ? null : s)
+    else commit(s)
   }
 
   return (
@@ -91,17 +100,32 @@ export default function SolitairePanel({ secret, alive, canAct, goal, switchCost
                 type="button"
                 disabled={busy || (s !== side && !enough)}
                 onClick={() => pick(s)}
+                aria-pressed={s === side}
                 className={`flex items-center justify-center gap-2 border-2 px-3 py-2 font-pixel text-[12px] uppercase tracking-wide disabled:opacity-40 ${
-                  s === side ? 'border-ink bg-paper text-ink' : 'border-night-3 bg-night text-paper hover:border-gold'
+                  s === side ? 'border-ink bg-paper text-ink'
+                    : s === pending ? 'border-dashed border-gold bg-night text-paper'
+                    : 'border-night-3 bg-night text-paper hover:border-gold'
                 }`}
               >
                 <Px name={`team_${s}_s`} scale={2} /> {TEAM_STYLE[s].label}
               </button>
             ))}
           </div>
-          {side && (
+          {side && pending && (
+            <div className="mt-3 flex flex-col gap-2 border-2 border-gold/60 bg-night p-3" role="group" aria-label="Confirmer le changement de pari">
+              <p className="font-sans text-sm text-paper">
+                Parier sur les <strong className={TEAM_STYLE[pending].text}>{TEAM_STYLE[pending].label}</strong> à la place ?
+                {' '}Il t’en coûtera <strong className="text-gold">{jetons(switchCost)}</strong> (il t’en restera {secret.tokens - switchCost}).
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <Button type="button" variant="secondary" disabled={busy} onClick={() => setPending(null)}>Annuler</Button>
+                <Button type="button" disabled={busy || !enough} onClick={() => commit(pending)}>Valider (−{switchCost})</Button>
+              </div>
+            </div>
+          )}
+          {side && !pending && (
             <p className="mt-2 font-sans text-xs text-mist-d">
-              Changer de camp : {switchCost} jeton{switchCost > 1 ? 's' : ''}{!enough && ' (pas assez de jetons)'}.
+              Changer de camp : {jetons(switchCost)}{!enough && ' (pas assez de jetons)'}.
             </p>
           )}
         </>

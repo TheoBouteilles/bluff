@@ -5,7 +5,7 @@ import BackLink from '../components/BackLink'
 import { Avatar, Px } from '../components/Px'
 import SoundButton from '../components/SoundOptions'
 import { Button, Label, Note, Screen, TitleBar, inputClass, styles } from '../components/ui'
-import { ACCESSORIES, ACCESSORY_UNLOCK, AVATARS, TUNICS } from '../data/avatars'
+import { ACCESSORIES, ACCESSORY_UNLOCK, AVATAR_UNLOCK, AVATARS, TUNICS } from '../data/avatars'
 import { getTrophy } from '../data/trophies'
 import { clearMergeNotice, reloadProfile, updateProfile, useProfile } from '../hooks/useProfile'
 import { resetTips } from '../hooks/useTips'
@@ -39,11 +39,13 @@ export default function Profile() {
   // Trophées débloqués : ils ouvrent les accessoires 7 et plus (vérifié aussi côté serveur, clean_look)
   const [trophies, setTrophies] = useState<Set<string> | null>(null)
   const [lockedInfo, setLockedInfo] = useState<number | null>(null)
+  const [lockedAvatar, setLockedAvatar] = useState<number | null>(null)
   useEffect(() => {
     if (!loaded) return
     getMyStats().then((s) => setTrophies(new Set(s.trophies.map((t) => t.id)))).catch(() => setTrophies(new Set()))
   }, [loaded, account?.email, merged])
   const unlocked = (i: number) => !ACCESSORY_UNLOCK[i] || !!trophies?.has(ACCESSORY_UNLOCK[i])
+  const avatarOpen = (i: number) => !AVATAR_UNLOCK[i] || !!trophies?.has(AVATAR_UNLOCK[i])
   const nUnlocked = Object.keys(ACCESSORY_UNLOCK).filter((i) => unlocked(Number(i))).length
 
   useEffect(() => {
@@ -204,13 +206,31 @@ export default function Profile() {
 
             <Label className="mb-2">Personnage</Label>
             <div className="grid grid-cols-5 gap-2">
-              {AVATARS.map((a, i) => (
-                <button key={a.id} type="button" onClick={() => setAvatar(i)} className={pick(avatar === i)} aria-label={a.name}>
-                  <Avatar index={i} look={{ a: acc }} scale={2} />
-                  <span className="font-pixel text-[11px] uppercase">{a.name}</span>
-                </button>
-              ))}
+              {AVATARS.map((a, i) => {
+                const open = avatarOpen(i)
+                return (
+                  <button
+                    key={a.id} type="button"
+                    onClick={() => (open ? (setAvatar(i), setLockedAvatar(null)) : setLockedAvatar(lockedAvatar === i ? null : i))}
+                    className={`relative ${pick(avatar === i)} ${open ? '' : '!border-dashed'} ${lockedAvatar === i ? '!border-gold' : ''}`}
+                    aria-label={open ? a.name : `${a.name} (verrouillé)`}
+                  >
+                    <span className={open ? '' : 'opacity-80 brightness-150'}><Avatar index={i} look={{ a: acc }} scale={2} /></span>
+                    {!open && <Px name="lock" scale={2} className="absolute right-0.5 top-0.5" />}
+                    <span className={`font-pixel text-[11px] uppercase ${open ? '' : 'text-mist-d'}`}>{a.name}</span>
+                  </button>
+                )
+              })}
             </div>
+            {lockedAvatar !== null && (() => {
+              const t = getTrophy(AVATAR_UNLOCK[lockedAvatar])
+              return (
+                <p className="mt-2 border-2 border-gold/60 bg-night px-3 py-2 font-sans text-xs text-mist" role="status">
+                  <span className="font-semibold text-gold">{AVATARS[lockedAvatar].name}</span> : débloqué par le trophée{' '}
+                  <span className="font-semibold text-paper">{t?.emoji} {t?.name}</span>. {t?.description}
+                </p>
+              )
+            })()}
 
             <Label className="mt-4 mb-2">Tenue</Label>
             <div className="grid grid-cols-4 gap-2">

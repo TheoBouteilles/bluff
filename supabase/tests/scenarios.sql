@@ -440,6 +440,37 @@ begin
   if (public.get_my_profile()->'look'->>'a')::int <> 21 then
     raise exception 'ÉCHEC [cosmétiques] : accessoire débloqué (chapeau de bouffon) refusé'; end if; ok := ok + 1;
 
+  ---------------------------------------------------------------------------
+  -- 15. Chat noir : avatar débloqué par « Neuf vies » (migration 0028)
+  ---------------------------------------------------------------------------
+  r := pg_temp.mkroom('TQMA', 7); rid := r[1];
+  perform pg_temp.as_player(r[2]); perform public.start_game(rid);
+  perform pg_temp.set_role(r[2], 'saboteur_simple'); perform pg_temp.set_role(r[3], 'saboteur_simple');
+  for i in 4..8 loop perform pg_temp.set_role(r[i], 'villageois_simple'); end loop;
+  perform pg_temp.as_player(r[4]);                                           -- T3 : le futur Chat noir
+  begin
+    perform public.save_my_profile(null, 10, null, null);
+    raise exception 'ÉCHEC [Chat noir] : avatar choisi sans le trophée';
+  exception when others then if sqlerrm not like '%avatar_locked%' then raise; end if;
+  end; ok := ok + 1;
+  -- 3 nuits : T3 survit à un meurtre sur son lieu (T4, T5, T6 tués) ; T2 (Saboteur) présent ne compte pas
+  insert into public.night_actions (room_id, round, player_id, location) values
+    (rid, 1, r[4], 'taverne'), (rid, 1, r[5], 'taverne'), (rid, 1, r[2], 'taverne'),
+    (rid, 2, r[4], 'casino'),  (rid, 2, r[6], 'casino'),  (rid, 2, r[2], 'casino'),
+    (rid, 3, r[4], 'mairie'),  (rid, 3, r[7], 'mairie'),  (rid, 3, r[2], 'mairie');
+  insert into public.night_deaths (room_id, round, victim_id, location) values
+    (rid, 1, r[5], 'taverne'), (rid, 2, r[6], 'casino'), (rid, 3, r[7], 'mairie');
+  update public.rooms set phase = 'ended', winner = 'saboteurs' where id = rid;
+  if (select s.screams_survived from public.player_game_stats s join public.game_history g on g.id = s.game_id
+      join public.players p on p.user_id = s.user_id and p.id = r[4] where g.room_id = rid) <> 3 then
+    raise exception 'ÉCHEC [Neuf vies] : cris survécus mal comptés'; end if; ok := ok + 1;
+  if (select s.screams_survived from public.player_game_stats s join public.game_history g on g.id = s.game_id
+      join public.players p on p.user_id = s.user_id and p.id = r[2] where g.room_id = rid) <> 0 then
+    raise exception 'ÉCHEC [Neuf vies] : le Saboteur présent au meurtre est compté'; end if; ok := ok + 1;
+  perform public.save_my_profile(null, 10, null, null);
+  if (public.get_my_profile()->>'avatar')::int <> 10 then
+    raise exception 'ÉCHEC [Chat noir] : avatar refusé malgré le trophée'; end if; ok := ok + 1;
+
   raise exception 'TESTS OK : % vérifications réussies (transaction annulée)', ok;
 end $tests$;
 

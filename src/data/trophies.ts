@@ -1,4 +1,4 @@
-// Trophées : les identifiants doivent correspondre à record_game_stats (migrations 0017 et 0027)
+// Trophées : les identifiants doivent correspondre à record_game_stats (migrations 0017, 0027 et 0028)
 export type Trophy = { id: string; name: string; emoji: string; description: string }
 
 export const TROPHIES: Trophy[] = [
@@ -21,6 +21,7 @@ export const TROPHIES: Trophy[] = [
   { id: 'fantome_rancunier', name: 'Fantôme rancunier', emoji: '👻', description: 'En fantôme, désigner le bon Saboteur comme suspect.' },
   { id: 'roi_des_fous', name: 'Roi des fous', emoji: '🃏', description: 'Gagner en Fou du village (éliminé au vote).' },
   { id: 'fortune_faite', name: 'Fortune faite', emoji: '💰', description: 'Gagner en Capitaliste.' },
+  { id: 'neuf_vies', name: 'Neuf vies', emoji: '🐈‍⬛', description: 'Survivre 3 fois à un meurtre commis sur ton lieu, sans être Saboteur (toutes parties).' },
   { id: 'girouette', name: 'Girouette', emoji: '🪶', description: 'Gagner en Opportuniste.' },
 ]
 

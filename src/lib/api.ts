@@ -23,6 +23,7 @@ const MESSAGES: Record<string, string> = {
   maison_twice: 'Tu ne peux pas rester chez toi deux nuits de suite.',
   not_enough_tokens: 'Pas assez de jetons pour cette action.',
   invalid_params: 'Choix invalide.',
+  avatar_locked: 'Ce personnage se débloque avec un trophée.',
   not_vote: 'Le vote n’est pas ouvert.',
   not_ended: 'La partie n’est pas terminée.',
   not_saboteur: 'Réservé aux Saboteurs.',
