@@ -75,6 +75,32 @@ def glyph_daggers(c, ox, oy):
     c.stamp(ox, oy, g.rows())
 
 
+def glyph_mask(c, ox, oy):
+    """Masque de bal mi-blanc mi-or : chacun son jeu (Solitaires)."""
+    rows = [
+        '................',
+        '................',
+        '................',
+        '..ww........yy..',
+        '..wwww....yyyy..',
+        '..wwwwwwyyyyyy..',
+        '.wwwwwwwyyyyyyy.',
+        '.ww..wwwyyy..yy.',
+        '.ww..wwwyyy..yy.',
+        '.wwwwwwwyyyyyyq.',
+        '..wwwww..yyyqq..',
+        '...www....qqq...',
+        '.............d..',
+        '..............d.',
+        '................',
+        '................',
+    ]
+    g = Canvas(16, 16)
+    g.stamp(0, 0, rows)
+    g.outline('k')
+    c.stamp(ox, oy, g.rows())
+
+
 def glyph_coin(c, ox, oy):
     g = Canvas(16, 16)
     g.disc(7.5, 7.5, 6, 'q')
@@ -85,15 +111,15 @@ def glyph_coin(c, ox, oy):
     c.stamp(ox, oy, g.rows())
 
 
-GLYPH = {'villageois': glyph_house, 'saboteurs': glyph_daggers, 'solitaires': glyph_coin}
+GLYPH = {'villageois': glyph_house, 'saboteurs': glyph_daggers, 'solitaires': glyph_mask}
 
 SMALL = {
     'villageois': ['.....kk.....', '....kwwk.kk.', '...kwwwwkwk.', '..kwwwwwwwk.', '.kwwwwwwwwk.', 'kkkkkkkkkkkk',
                    '.kwwwwwwwwk.', '.kwykwwkykk.', '.kwwwkkwwwk.', '.kwwwkkwwwk.', '.kkkkkkkkkk.', '............'],
     'saboteurs': ['kk........kk', 'kwk......kwk', '.kwk....kwk.', '..kwk..kwk..', '...kwkkwk...', '....kwwk....',
                   '..kqkwwkqk..', '..kkqkkqkk..', '..kdk..kdk..', '.kdk....kdk.', 'kqk......kqk', 'kk........kk'],
-    'solitaires': ['...kkkkkk...', '..kyyyyyyk..', '.kyyqyyqyyk.', 'kyyqqyyqqyyk', 'kyyyqqqqyyyk', 'kyyyyqqyyyyk',
-                   'kyyyyqqyyyyk', 'kyyyqqqqyyyk', 'kyyqqyyqqyyk', '.kyyqyyqyyk.', '..kyyyyyyk..', '...kkkkkk...'],
+    'solitaires': ['............', 'kk........kk', 'kwk......kyk', 'kwwkkkkkkyyk', 'kwwwwwyyyyyk', 'kwkkwwyykkyk',
+                   'kwkkwwyykkyk', 'kwwwwwyyyyqk', '.kwwwkkyyqk.', '..kkk..kkk..', '............', '............'],
 }
 
 

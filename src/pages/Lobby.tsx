@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import SettingsPanel from '../components/SettingsPanel'
+import CompositionPanel from '../components/CompositionPanel'
 import BackLink from '../components/BackLink'
 import { Avatar, Px } from '../components/Px'
 import { Button, Label, Note, Screen, TitleBar } from '../components/ui'
@@ -40,6 +41,11 @@ export default function Lobby() {
     } catch (e) {
       setError(errorMessage(e))
     }
+  }
+
+  function changeSetting(key: string, value: number) {
+    cfg.apply({ ...cfg.settings, [key]: value })
+    run(() => updateRoomSettings(room!.id, { [key]: value }).then(cfg.apply))
   }
 
   async function share() {
@@ -117,13 +123,12 @@ export default function Lobby() {
         </Button>
       )}
 
+      <CompositionPanel settings={cfg.settings} players={players.length} editable={!!me?.is_host} onChange={changeSetting} />
+
       <SettingsPanel
         settings={cfg.settings}
         editable={!!me?.is_host}
-        onChange={(key, value) => {
-          cfg.apply({ ...cfg.settings, [key]: value })
-          run(() => updateRoomSettings(room.id, { [key]: value }).then(cfg.apply))
-        }}
+        onChange={changeSetting}
         onReset={() => run(() => resetRoomSettings(room.id).then(cfg.apply))}
       />
 

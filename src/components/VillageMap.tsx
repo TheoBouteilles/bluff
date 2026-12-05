@@ -11,11 +11,12 @@ type Props = {
   onSelect?: (locationId: string) => void
   marks?: Record<string, { count: number; validated: boolean }> // alliés Saboteurs par lieu (plein = validé, pâle = indécis)
   label?: string // libellé accessible de la carte interactive
+  badges?: Record<string, string> // pastille flottante par lieu (ex. « +25 % » sur le lieu hanté par un fantôme Saboteur)
 }
 
 // Carte du village en pixel art : décor fixe public/px/village2/base_<mode>.png (216 x 306 agrandie x4)
 // + couche vivante (VillageLife). Zones cliquables : src/data/villageSpots.ts (généré par tools/px/village2.py).
-export default function VillageMap({ selected, closed = [], mode = 'night', readonly = false, onSelect, marks = {}, label: mapLabel }: Props) {
+export default function VillageMap({ selected, closed = [], mode = 'night', readonly = false, onSelect, marks = {}, label: mapLabel, badges = {} }: Props) {
   const { w: VW, h: VH } = VILLAGE_SIZE
   const uid = useId().replace(/:/g, '') // identifiants SVG uniques si plusieurs cartes sont affichées
   const keyHandler = (id: string, enabled: boolean) => (e: KeyboardEvent) => {
@@ -124,6 +125,14 @@ export default function VillageMap({ selected, closed = [], mode = 'night', read
               </g>
             )}
 
+            {badges[l.id] && (
+              <g pointerEvents="none" className="animate-float">
+                <rect x={cx - 92} y={cy - 116} width="184" height="64" fill="#2a2140" stroke="#1b1410" strokeWidth="6" />
+                <rect x={cx - 86} y={cy - 110} width="172" height="4" fill="#5b4a86" />
+                <image href="/px/icons/ghost.png" x={cx - 80} y={cy - 108} width="48" height="48" style={{ imageRendering: 'pixelated' }} />
+                <text x={cx + 22} y={cy - 70} textAnchor="middle" fontSize="36" fill="#e6c25a" stroke="#1b1410" strokeWidth="6" paintOrder="stroke" fontFamily="'Bluff Pixel', monospace">{badges[l.id]}</text>
+              </g>
+            )}
           </g>
         )
       })}

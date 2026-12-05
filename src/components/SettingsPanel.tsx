@@ -51,7 +51,7 @@ export default function SettingsPanel({ settings, editable, onChange, onReset }:
   return (
     <details className="px-frame p-4">
       <summary className="flex cursor-pointer items-center justify-between gap-2">
-        <span className="font-display text-xl font-bold uppercase tracking-wider text-paper">Réglages de la partie</span>
+        <span className="font-display text-xl font-bold uppercase tracking-wider text-paper">Réglages avancés</span>
         <span className="font-pixel text-[11px] uppercase tracking-wider text-mist-d">
           {totalChanged > 0 ? `${totalChanged} modifié${totalChanged > 1 ? 's' : ''}` : 'Par défaut'}
           {!editable && ' · choisis par l’hôte'}

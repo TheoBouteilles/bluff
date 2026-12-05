@@ -191,6 +191,36 @@ ICONS = {
     ],
 }
 
+# Icônes des rôles neutres (tuiles de composition du salon) ; le Capitaliste utilise 'coin'
+ICONS['role_opportuniste'] = [  # drapeau mi-Villageois mi-Saboteur : il parie sur un camp
+    '.kk.........',
+    '.kGkkkkkkk..',
+    '.kGkssssrrk.',
+    '.kGkssssrrrk',
+    '.kGkssssrrk.',
+    '.kGkkkkkkk..',
+    '.kGk........',
+    '.kGk........',
+    '.kGk........',
+    '.kGk........',
+    'kkGkk.......',
+    'kkkkk.......',
+]
+ICONS['role_fou'] = [  # chapeau de bouffon à grelots
+    '.k...kk...k.',
+    'kgk.kggk.kgk',
+    '.kk..kk..kk.',
+    '.krk.kmk.krk',
+    '.krrkmmmkrrk',
+    '.krrrmmmrrrk',
+    '.krrrmmmrrrk',
+    'kkkkkkkkkkkk',
+    'kaaaaaaaaaak',
+    'kaGaaGaaGaak',
+    'kkkkkkkkkkkk',
+    '............',
+]
+
 # Son (haut-parleur actif / coupé) et livre des règles : menu d'accueil, salon, partie
 ICONS['sound_on'] = [
     '.....k......',
@@ -232,5 +262,5 @@ ICONS['book'] = [
     'kkkkkkkkkkkk',
     '.....kk.....',
 ]
-for _n in ('sound_on', 'sound_off', 'book'):
+for _n in ('sound_on', 'sound_off', 'book', 'role_opportuniste', 'role_fou'):
     assert all(len(r) == 12 for r in ICONS[_n]), _n

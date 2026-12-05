@@ -5,11 +5,12 @@ import BackLink from '../components/BackLink'
 import { Avatar, Px } from '../components/Px'
 import SoundButton from '../components/SoundOptions'
 import { Button, Label, Note, Screen, TitleBar, inputClass, styles } from '../components/ui'
-import { ACCESSORIES, AVATARS, TUNICS } from '../data/avatars'
+import { ACCESSORIES, ACCESSORY_UNLOCK, AVATARS, TUNICS } from '../data/avatars'
+import { getTrophy } from '../data/trophies'
 import { clearMergeNotice, reloadProfile, updateProfile, useProfile } from '../hooks/useProfile'
 import { resetTips } from '../hooks/useTips'
 import { accountError, sendEmailCode, signInWithGoogle, signOut, verifyEmailCode } from '../lib/account'
-import { errorMessage } from '../lib/api'
+import { errorMessage, getMyStats } from '../lib/api'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -35,6 +36,15 @@ export default function Profile() {
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
   const [tipsReset, setTipsReset] = useState(false)
+  // Trophées débloqués : ils ouvrent les accessoires 7 et plus (vérifié aussi côté serveur, clean_look)
+  const [trophies, setTrophies] = useState<Set<string> | null>(null)
+  const [lockedInfo, setLockedInfo] = useState<number | null>(null)
+  useEffect(() => {
+    if (!loaded) return
+    getMyStats().then((s) => setTrophies(new Set(s.trophies.map((t) => t.id)))).catch(() => setTrophies(new Set()))
+  }, [loaded, account?.email, merged])
+  const unlocked = (i: number) => !ACCESSORY_UNLOCK[i] || !!trophies?.has(ACCESSORY_UNLOCK[i])
+  const nUnlocked = Object.keys(ACCESSORY_UNLOCK).filter((i) => unlocked(Number(i))).length
 
   useEffect(() => {
     if (!profile) return
@@ -214,13 +224,51 @@ export default function Profile() {
 
             <Label className="mt-4 mb-2">Accessoire</Label>
             <div className="grid grid-cols-4 gap-2">
-              {ACCESSORIES.map((name, i) => (
-                <button key={name} type="button" onClick={() => setAcc(i)} className={pick(acc === i)}>
+              {ACCESSORIES.map((name, i) => !ACCESSORY_UNLOCK[i] && (
+                <button key={name} type="button" onClick={() => { setAcc(i); setLockedInfo(null) }} className={pick(acc === i)}>
                   <Avatar index={avatar} look={{ a: i }} scale={2} />
                   <span className="font-pixel text-[11px] uppercase leading-tight">{name}</span>
                 </button>
               ))}
             </div>
+
+            <div className="mt-4 mb-2 flex items-baseline justify-between gap-2">
+              <Label className="!mb-0">Récompenses des trophées</Label>
+              <span className="font-pixel text-[11px] uppercase tracking-wider text-gold">
+                {trophies ? `${nUnlocked}/${Object.keys(ACCESSORY_UNLOCK).length}` : '…'}
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {ACCESSORIES.map((name, i) => {
+                const trophy = ACCESSORY_UNLOCK[i]
+                if (!trophy) return null
+                const open = unlocked(i)
+                return (
+                  <button
+                    key={name} type="button"
+                    onClick={() => (open ? (setAcc(i), setLockedInfo(null)) : setLockedInfo(lockedInfo === i ? null : i))}
+                    aria-label={open ? name : `${name} (verrouillé : trophée ${getTrophy(trophy)?.name ?? trophy})`}
+                    className={`relative ${pick(acc === i)} ${open ? '' : '!border-dashed'} ${lockedInfo === i ? '!border-gold' : ''}`}
+                  >
+                    <span className={open ? '' : 'opacity-55 grayscale'}><Avatar index={avatar} look={{ a: i }} scale={2} /></span>
+                    {!open && <Px name="lock" scale={2} className="absolute right-1 top-1" />}
+                    <span className={`font-pixel text-[11px] uppercase leading-tight ${open ? '' : 'text-mist-d'}`}>{name}</span>
+                  </button>
+                )
+              })}
+            </div>
+            {lockedInfo !== null && (() => {
+              const t = getTrophy(ACCESSORY_UNLOCK[lockedInfo])
+              return (
+                <p className="mt-2 border-2 border-gold/60 bg-night px-3 py-2 font-sans text-xs text-mist" role="status">
+                  <span className="font-semibold text-gold">{ACCESSORIES[lockedInfo]}</span> : débloqué par le trophée{' '}
+                  <span className="font-semibold text-paper">{t?.emoji} {t?.name}</span>. {t?.description}
+                </p>
+              )
+            })()}
+            {account?.guest && (
+              <p className="mt-2 font-sans text-xs text-mist-d">Tes trophées restent liés à cet appareil tant que tu joues en invité : connecte-toi pour les garder partout.</p>
+            )}
           </Section>
 
           {error && <Note tone="danger">{error}</Note>}

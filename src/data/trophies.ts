@@ -1,4 +1,4 @@
-// Trophées : les identifiants doivent correspondre à record_game_stats (migration 0017_stats.sql)
+// Trophées : les identifiants doivent correspondre à record_game_stats (migrations 0017 et 0027)
 export type Trophy = { id: string; name: string; emoji: string; description: string }
 
 export const TROPHIES: Trophy[] = [
@@ -19,6 +19,9 @@ export const TROPHIES: Trophy[] = [
   { id: 'serrurier', name: 'Serrurier', emoji: '🔒', description: 'Réussir 3 sabotages depuis la Planque (toutes parties).' },
   { id: 'medium', name: 'Médium', emoji: '🔮', description: 'Recevoir au Cimetière un indice qui désigne un vrai Saboteur.' },
   { id: 'fantome_rancunier', name: 'Fantôme rancunier', emoji: '👻', description: 'En fantôme, désigner le bon Saboteur comme suspect.' },
+  { id: 'roi_des_fous', name: 'Roi des fous', emoji: '🃏', description: 'Gagner en Fou du village (éliminé au vote).' },
+  { id: 'fortune_faite', name: 'Fortune faite', emoji: '💰', description: 'Gagner en Capitaliste.' },
+  { id: 'girouette', name: 'Girouette', emoji: '🪶', description: 'Gagner en Opportuniste.' },
 ]
 
 export const getTrophy = (id: string): Trophy | undefined => TROPHIES.find((t) => t.id === id)

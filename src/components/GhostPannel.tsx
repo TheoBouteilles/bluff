@@ -53,34 +53,74 @@ export default function GhostPanel({ mode, round, self, report, players, onWatch
     onHaunt(report?.haunt === loc ? null : loc)
   }
 
+  // Missions du fantôme, regroupées au-dessus de la carte : observer (nuit), désigner un suspect, choisir sa tombe
+  const canWatch = mode === 'night' && !haunter
+  const canHint = !(namedCemetery && isSaboteur)
+  const needTomb = !namedCemetery && !report?.tomb
+  const todo = [choosing, canWatch, canHint, needTomb].filter(Boolean).length
+  const done = [choosing && !!report?.haunt, canWatch && !!current, canHint && !!report?.suspect, false].filter(Boolean).length
+
   return (
     <div className="flex flex-col gap-3">
       <section className={`${panelClass} p-4`}>
-        <h2 className="text-lg font-bold text-paper">👻 Tu es un fantôme</h2>
-        <p className="mt-2 text-mist-d">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-lg font-bold text-paper">👻 Tu es un fantôme</h2>
+          {todo > 0 && (
+            <span className={`shrink-0 font-pixel text-[12px] uppercase tracking-wide ${done === todo ? 'text-gold' : 'text-mist-d'}`}>
+              {done}/{todo} fait{done > 1 ? 's' : ''}
+            </span>
+          )}
+        </div>
+        <p className="mt-1 text-sm text-mist-d">
           {haunter
-            ? 'Tu ne votes plus et tu ne dois plus parler à la table. Mais tu restes un Saboteur : chaque nuit, tu peux hanter un lieu pour y augmenter les chances de meurtre de tes alliés.'
-            : 'Tu ne votes plus et tu ne dois plus parler à la table. Mais chaque nuit, tu peux observer un vivant et désigner ton suspect.'}
+            ? 'Tu ne votes plus et tu ne parles plus à la table. Mais tu restes un Saboteur : chaque nuit, hante un lieu pour aider tes alliés.'
+            : 'Tu ne votes plus et tu ne parles plus à la table. Mais tu peux encore aider (ou tromper) les vivants.'}
         </p>
-      </section>
 
-      {mode === 'night' && !haunter && (
-        <section className={`${panelClass} p-4`}>
-          <h2 className="text-lg font-bold text-paper">Qui observer cette nuit ?</h2>
-          <p className="mt-1 text-sm text-mist-d">À l’aube, tu sauras où il est allé. C’est gratuit.</p>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            {alive.map((p) => (
-              <button key={p.id} type="button" onClick={() => onWatch(p.id)} className={chip(current === p.id)}>
-                <Avatar index={p.avatar} look={p.look} scale={2} />
-                <span className="font-semibold">{p.nickname}</span>
-              </button>
-            ))}
+        {canWatch && (
+          <PickRow
+            icon="👁"
+            title="Cette nuit, j’observe"
+            hint="À l’aube, tu sauras où il est allé. Gratuit."
+            options={alive}
+            selected={current ?? null}
+            onPick={(id) => onWatch(id)}
+            emptyText="Sans choix, tu n’observes personne."
+          />
+        )}
+
+        {canHint && (
+          <PickRow
+            icon="🎯"
+            title="Mon suspect"
+            hint={`${namedCemetery ? 'Un vivant qui t’interroge au Cimetière' : 'Un vivant qui trouve ta tombe'} recevra ce nom. Tu peux mentir.`}
+            options={suspectOptions}
+            selected={report?.suspect ?? null}
+            onPick={(id) => onHint(report?.suspect === id ? null : id)}
+            emptyText="Aucun suspect désigné."
+          />
+        )}
+
+        {!namedCemetery && (
+          <div className="mt-4 border-t-2 border-dashed border-night-3 pt-3">
+            <p className="font-pixel text-[12px] uppercase tracking-wide text-sand">🪦 Ma tombe</p>
+            {report?.tomb ? (
+              <p className="mt-1 text-sm font-semibold text-gold">Tombe n°{report.tomb} (définitive)</p>
+            ) : (
+              <>
+                <p className="mt-1 text-xs text-mist-d">Choix définitif ; sans choix avant la prochaine nuit, elle est tirée au hasard.</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {Array.from({ length: tombCount }, (_, i) => i + 1).map((n) => (
+                    <button key={n} type="button" onClick={() => onTomb(n)} className={chip(false)}>
+                      Tombe {n}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
-          <p className="mt-2 text-center text-sm text-mist-d">
-            {current ? 'Choix enregistré. Tu peux encore le changer.' : 'Sans choix, tu n’observes personne.'}
-          </p>
-        </section>
-      )}
+        )}
+      </section>
 
       {/* Les morts gardent la carte du village sous les yeux (sans information) ; le fantôme Saboteur y choisit son lieu */}
       <section className="flex flex-col gap-2">
@@ -98,6 +138,7 @@ export default function GhostPanel({ mode, round, self, report, players, onWatch
           readonly={!choosing}
           selected={choosing ? report?.haunt ?? undefined : undefined}
           onSelect={choosing ? pickHaunt : undefined}
+          badges={choosing && report?.haunt ? { [report.haunt]: `+${hauntPct} %` } : undefined}
           label="Carte du village : choisis le lieu à hanter"
         />
         {choosing && (
@@ -120,51 +161,60 @@ export default function GhostPanel({ mode, round, self, report, players, onWatch
           </ul>
         </section>
       )}
+    </div>
+  )
+}
 
-      {!namedCemetery && (
-      <section className={`${panelClass} p-4`}>
-        <h2 className="text-lg font-bold text-paper">Ta tombe</h2>
-        <p className="mt-1 text-sm text-mist-d">
-          Choisis en secret ta tombe au Cimetière. Un vivant qui choisit la même reçoit ton suspect. Le choix est définitif ; sans choix avant la prochaine nuit, elle est tirée au hasard.
-        </p>
-        {report?.tomb ? (
-          <p className="mt-3 text-center font-semibold text-gold">🪦 Ta tombe : n°{report.tomb} (définitive)</p>
-        ) : (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {Array.from({ length: tombCount }, (_, i) => i + 1).map((n) => (
-              <button key={n} type="button" onClick={() => onTomb(n)} className={chip(false)}>
-                🪦 Tombe {n}
+// Une mission du fantôme : bandeau d'avatars défilant ; une fois le choix fait, il se résume à l'avatar choisi + « Changer »
+function PickRow({ icon, title, hint, options, selected, onPick, emptyText }: {
+  icon: string
+  title: string
+  hint: string
+  options: Player[]
+  selected: string | null
+  onPick: (id: string) => void
+  emptyText: string
+}) {
+  const [editing, setEditing] = useState(false)
+  const chosen = options.find((p) => p.id === selected)
+  const open = editing || !chosen
+  return (
+    <div className="mt-4 border-t-2 border-dashed border-night-3 pt-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-pixel text-[12px] uppercase tracking-wide text-sand">{icon} {title}</p>
+        {chosen && !open && (
+          <button type="button" onClick={() => setEditing(true)} className="font-pixel text-[12px] uppercase text-mist underline decoration-dotted hover:text-paper">
+            Changer
+          </button>
+        )}
+      </div>
+      {open ? (
+        <>
+          <p className="mt-1 text-xs text-mist-d">{hint}</p>
+          <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={title}>
+            {options.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                aria-pressed={p.id === selected}
+                onClick={() => { onPick(p.id); setEditing(false) }}
+                className={`flex w-16 shrink-0 flex-col items-center gap-1 border-2 px-1 py-2 ${
+                  p.id === selected ? 'border-ink bg-paper text-ink' : 'border-night-3 bg-night-2 text-paper hover:border-gold'
+                }`}
+              >
+                <Avatar index={p.avatar} look={p.look} scale={2} />
+                <span className={`w-full truncate text-center text-[11px] font-semibold ${p.is_alive ? '' : 'line-through opacity-60'}`}>{p.nickname}</span>
               </button>
             ))}
           </div>
-        )}
-      </section>
-      )}
-
-      {!(namedCemetery && isSaboteur) && (
-      <section className={`${panelClass} p-4`}>
-        <h2 className="text-lg font-bold text-paper">Ton suspect</h2>
-        <p className="mt-1 text-sm text-mist-d">
-          Désigne le joueur que tu soupçonnes. {namedCemetery ? 'Un vivant qui t’interroge au Cimetière recevra ce nom.' : 'Un vivant qui trouvera ta tombe au Cimetière recevra ce nom.'} Tu peux le changer
-          à tout moment, ou mentir.
-        </p>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {suspectOptions.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => onHint(report?.suspect === p.id ? null : p.id)}
-              className={chip(report?.suspect === p.id)}
-            >
-              <Avatar index={p.avatar} look={p.look} scale={2} />
-              <span className={`font-semibold ${p.is_alive ? '' : 'line-through opacity-60'}`}>{p.nickname}</span>
-            </button>
-          ))}
+          {!chosen && <p className="mt-1 text-xs text-mist-d">{emptyText}</p>}
+        </>
+      ) : (
+        <div className="mt-2 flex items-center gap-3">
+          <Avatar index={chosen.avatar} look={chosen.look} scale={2} />
+          <span className="font-semibold text-paper">{chosen.nickname}</span>
+          <span className="ml-auto font-pixel text-[12px] uppercase text-gold">✓ Choisi</span>
         </div>
-        <p className="mt-2 text-center text-sm text-mist-d">
-          {report?.suspect ? <>Suspect actuel : {label(report.suspect)} (touche-le pour l’effacer).</> : 'Aucun suspect désigné.'}
-        </p>
-      </section>
       )}
     </div>
   )

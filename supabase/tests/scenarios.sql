@@ -416,6 +416,30 @@ begin
   select phase into v_txt from public.rooms where id = rid;
   if v_txt <> 'result' then raise exception 'ÉCHEC [Fou] : phase % au lieu de result (la partie doit continuer)', v_txt; end if; ok := ok + 1;
 
+  ---------------------------------------------------------------------------
+  -- 14. Cosmétiques débloqués par les trophées (migration 0027)
+  ---------------------------------------------------------------------------
+  -- Avant la fin de partie, le chapeau de bouffon (Roi des fous) est verrouillé ; un accessoire gratuit passe
+  perform pg_temp.as_player(r[4]);
+  perform public.save_my_profile(null, null, '{"t": 2, "a": 21}', null);
+  if (public.get_my_profile()->'look'->>'a')::int <> 0 then
+    raise exception 'ÉCHEC [cosmétiques] : accessoire verrouillé accepté'; end if; ok := ok + 1;
+  perform public.save_my_profile(null, null, '{"t": 2, "a": 3}', null);
+  if (public.get_my_profile()->'look'->>'a')::int <> 3 then
+    raise exception 'ÉCHEC [cosmétiques] : accessoire gratuit refusé'; end if; ok := ok + 1;
+
+  -- Fin de la partie TQLC : le Fou éliminé au vote débloque « Roi des fous »
+  update public.rooms set phase = 'ended', winner = 'villageois' where id = rid;
+  if not exists (select 1 from public.player_trophies t join public.players p on p.user_id = t.user_id
+                 where p.id = r[4] and t.trophy_id = 'roi_des_fous') then
+    raise exception 'ÉCHEC [cosmétiques] : trophée roi_des_fous non débloqué'; end if; ok := ok + 1;
+  if not ((public.get_game_recap(rid)->'players') @> jsonb_build_array(jsonb_build_object(
+            'player_id', r[4], 'feats', jsonb_build_array('roi_des_fous')))) then
+    raise exception 'ÉCHEC [cosmétiques] : roi_des_fous absent des exploits du récap'; end if; ok := ok + 1;
+  perform public.save_my_profile(null, null, '{"t": 2, "a": 21}', null);
+  if (public.get_my_profile()->'look'->>'a')::int <> 21 then
+    raise exception 'ÉCHEC [cosmétiques] : accessoire débloqué (chapeau de bouffon) refusé'; end if; ok := ok + 1;
+
   raise exception 'TESTS OK : % vérifications réussies (transaction annulée)', ok;
 end $tests$;
 

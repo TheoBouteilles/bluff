@@ -13,7 +13,7 @@ export const AVATARS = [
 ]
 
 // Apparence personnalisée (profil) : calques générés par tools/px/build_looks.py dans public/px/looks/.
-// Indices alignés sur tools/px/looks.py et clean_look() en SQL (migration 0021).
+// Indices alignés sur tools/px/looks.py et clean_look() en SQL (migrations 0021 et 0027).
 export type Look = { t?: number; a?: number }
 
 export const TUNICS = [
@@ -27,4 +27,22 @@ export const TUNICS = [
   { name: 'Blanche', color: '#e8e2d4' },
 ] as const
 
-export const ACCESSORIES = ['Aucun', 'Chapeau', 'Chapeau pointu', 'Couronne', 'Bandeau', 'Lunettes', 'Fleur'] as const
+export const ACCESSORIES = [
+  'Aucun', 'Chapeau', 'Chapeau pointu', 'Couronne', 'Bandeau', 'Lunettes', 'Fleur',
+  // 7 et plus : débloqués par un trophée (ACCESSORY_UNLOCK)
+  'Médaille', 'Laurier', 'Détective', 'Oreilles de loup', 'Capuche', 'Visière', 'Pansement', 'Haut-de-forme',
+  'Bonnet de Noël', 'Masque', 'Turban', 'Halo', 'Cornes', 'Casque', 'Bouffon', 'Monocle', 'Plume',
+] as const
+
+// Trophée qui débloque chaque accessoire (index -> id de trophée) ; aligné sur accessory_trophy() en SQL (0027)
+export const ACCESSORY_UNLOCK: Record<number, string> = {
+  7: 'veteran', 8: 'pilier', 9: 'fin_limier', 10: 'loup_solitaire', 11: 'massacre', 12: 'jackpot', 13: 'ruine',
+  14: 'maire_vereux', 15: 'pere_noel', 16: 'serrurier', 17: 'medium', 18: 'fantome_rancunier', 19: 'bouc_emissaire',
+  20: 'increvable', 21: 'roi_des_fous', 22: 'fortune_faite', 23: 'girouette',
+}
+
+// Accessoire débloqué par un trophée (pour le récap « Nouveau cosmétique »)
+export const accessoryFor = (trophyId: string): number | undefined => {
+  const e = Object.entries(ACCESSORY_UNLOCK).find(([, t]) => t === trophyId)
+  return e ? Number(e[0]) : undefined
+}
