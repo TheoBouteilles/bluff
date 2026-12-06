@@ -1,4 +1,4 @@
-// Trophées : les identifiants doivent correspondre à record_game_stats (migrations 0017, 0027 et 0028)
+// Trophées : les identifiants doivent correspondre à record_game_stats (migrations 0017, 0027, 0028 et 0029)
 export type Trophy = { id: string; name: string; emoji: string; description: string }
 
 export const TROPHIES: Trophy[] = [
@@ -22,6 +22,7 @@ export const TROPHIES: Trophy[] = [
   { id: 'roi_des_fous', name: 'Roi des fous', emoji: '🃏', description: 'Gagner en Fou du village (éliminé au vote).' },
   { id: 'fortune_faite', name: 'Fortune faite', emoji: '💰', description: 'Gagner en Capitaliste.' },
   { id: 'neuf_vies', name: 'Neuf vies', emoji: '🐈‍⬛', description: 'Survivre 3 fois à un meurtre commis sur ton lieu, sans être Saboteur (toutes parties).' },
+  { id: 'coup_de_chance', name: 'Coup de chance', emoji: '🍀', description: 'Un trèfle sur le tapis : 1 % de chance à chaque mise au Casino (tiré à la fin de la partie).' },
   { id: 'girouette', name: 'Girouette', emoji: '🪶', description: 'Gagner en Opportuniste.' },
 ]
 

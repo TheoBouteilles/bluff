@@ -110,6 +110,15 @@ A['chat'] = dict(
     eyes=False,
 )
 
+# Avatar à débloquer : trophée « Coup de chance » (1 % par mise au Casino, migration 0029)
+A['lapin'] = dict(
+    name='Lapin chanceux', b='#f2eee6', x='#f4a9b8', y='#4caf50',
+    face=[{1: '.kk..........kk.', 2: 'kbbk........kbbk', 3: 'kxbk........kbxk', 4: 'kxbk........kbxk',
+           5: 'kxbk........kbxk', 6: 'kxbk........kbxk', 7: 'kbbk........kbbk', 8: '.kk..........kk.'},
+          {0: '......y.y.......', 1: '.......y........', 2: '......yyy.......'},
+          {9: '.......pp.......', 10: '......kddk......', 11: '.......ww.......'}],
+)
+
 
 def palette(a):
     return {'k': INK, 'b': a['b'], 'd': shade(a['b'], 0.72), 'l': shade(a['b'], 1.35), 'w': WHITE,

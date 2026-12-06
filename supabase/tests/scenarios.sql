@@ -471,6 +471,34 @@ begin
   if (public.get_my_profile()->>'avatar')::int <> 10 then
     raise exception 'ÉCHEC [Chat noir] : avatar refusé malgré le trophée'; end if; ok := ok + 1;
 
+  ---------------------------------------------------------------------------
+  -- 16. Lapin chanceux : « Coup de chance », 1 % par mise au Casino (migration 0029)
+  ---------------------------------------------------------------------------
+  execute 'create or replace function public.lucky_roll() returns boolean language sql as $f$ select true $f$';  -- tirage forcé
+  r := pg_temp.mkroom('TQNA', 5); rid := r[1];
+  perform pg_temp.as_player(r[2]); perform public.start_game(rid);
+  insert into public.night_actions (room_id, round, player_id, location, result) values
+    (rid, 1, r[3], 'casino', '{"casino": {"stake": 2, "won": false}}'),
+    (rid, 1, r[4], 'casino', '{"casino": {"stake": 0, "won": false}}');
+  update public.rooms set phase = 'ended', winner = 'villageois' where id = rid;
+  if not exists (select 1 from public.player_trophies t join public.players p on p.user_id = t.user_id
+                 where p.id = r[3] and t.trophy_id = 'coup_de_chance') then
+    raise exception 'ÉCHEC [Coup de chance] : mise au Casino sans trophée (tirage forcé)'; end if; ok := ok + 1;
+  if exists (select 1 from public.player_trophies t join public.players p on p.user_id = t.user_id
+             join public.game_history g on g.id = t.game_id
+             where p.id = r[4] and g.room_id = rid and t.trophy_id = 'coup_de_chance') then
+    raise exception 'ÉCHEC [Coup de chance] : trophée sans mise'; end if; ok := ok + 1;
+  perform pg_temp.as_player(r[3]);
+  perform public.save_my_profile(null, 11, null, null);
+  if (public.get_my_profile()->>'avatar')::int <> 11 then
+    raise exception 'ÉCHEC [Lapin chanceux] : avatar refusé malgré le trophée'; end if; ok := ok + 1;
+  perform pg_temp.as_player(r[4]);
+  begin
+    perform public.save_my_profile(null, 11, null, null);
+    raise exception 'ÉCHEC [Lapin chanceux] : avatar choisi sans le trophée';
+  exception when others then if sqlerrm not like '%avatar_locked%' then raise; end if;
+  end; ok := ok + 1;
+
   raise exception 'TESTS OK : % vérifications réussies (transaction annulée)', ok;
 end $tests$;
 

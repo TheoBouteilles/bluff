@@ -12,10 +12,11 @@ export const AVATARS = [
   { id: 'dragon', name: 'Dragon', emoji: '🐲', color: '#c93b3b' },
   // 10 et plus : débloqués par un trophée (AVATAR_UNLOCK), jamais attribués au hasard (pick_avatar : 0-9)
   { id: 'chat', name: 'Chat noir', emoji: '🐈‍⬛', color: '#3b3748' },
+  { id: 'lapin', name: 'Lapin chanceux', emoji: '🐰', color: '#f2eee6' },
 ]
 
 // Trophée qui débloque chaque avatar ; aligné sur save_my_profile en SQL (migration 0028)
-export const AVATAR_UNLOCK: Record<number, string> = { 10: 'neuf_vies' }
+export const AVATAR_UNLOCK: Record<number, string> = { 10: 'neuf_vies', 11: 'coup_de_chance' }
 
 export const avatarFor = (trophyId: string): number | undefined => {
   const e = Object.entries(AVATAR_UNLOCK).find(([, t]) => t === trophyId)
