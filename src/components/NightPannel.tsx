@@ -19,6 +19,8 @@ type Props = {
   closed: string[]
   ghosts: Player[] // fantômes consultables au Cimetière (mode nominatif)
   namedCemetery: boolean
+  dead?: Player[] // tous les morts : candidats à la résurrection (0030)
+  canRevive?: boolean // une résurrection est encore possible dans la partie
   allyInfo?: { name: string; location: string | null; validated: boolean }[] // vision des Saboteurs vivants
   onDraft?: (locationId: string | null) => void // partage le lieu envisagé avec les alliés Saboteurs
   onValidate: (locationId: string, params: NightParams) => Promise<void> | void
@@ -39,7 +41,7 @@ function Options({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-export default function NightPanel({ player, others, tokens, saboteurs, isSaboteur, choice, closed, ghosts, namedCemetery, allyInfo, onDraft, onValidate, onCancel }: Props) {
+export default function NightPanel({ player, others, tokens, saboteurs, isSaboteur, choice, closed, ghosts, namedCemetery, dead = [], canRevive = false, allyInfo, onDraft, onValidate, onCancel }: Props) {
   // Brouillon local : rien n'est enregistré avant « Valider ». Une fois validé, le choix est verrouillé jusqu'à « Retour ».
   const [draft, setDraft] = useState<NightChoice | null>(null)
   const validated = !!choice
@@ -78,11 +80,35 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
   const toggleRum = (id: string) =>
     setRumTargets((t) => (t.includes(id) ? t.filter((x) => x !== id) : t.length >= 3 ? t : [...t, id]))
 
+  // Résurrection (0030) : ramener un mort, Saboteurs compris ; remplace l'interrogation de la nuit
+  function revive(): ReactNode {
+    if (COSTS.resurrectMax <= 0 || dead.length === 0) return null
+    const canPay = tokens >= COSTS.resurrect
+    const usable = canPay && canRevive
+    return (
+      <div className="mt-2 flex flex-col gap-2 border-t-2 border-dashed border-ink/25 pt-3">
+        <p className="font-sans text-xs font-semibold text-ink">Ou ressusciter un mort ({jetons(COSTS.resurrect)}) : il revient à l’aube</p>
+        <div className="flex flex-wrap gap-2">
+          {dead.map((g) => (
+            <button key={g.id} type="button" disabled={!usable} onClick={() => onChoose('cimetiere', { revive: g.id })} className={chip(params.revive === g.id, !usable)}>
+              ✨ <Avatar index={g.avatar} look={g.look} scale={1} className="mx-1 inline align-middle" />{g.nickname}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-ink/70">
+          {!canRevive ? 'Plus aucune résurrection possible dans cette partie.'
+            : !canPay ? `Il te faut ${jetons(COSTS.resurrect)} pour ressusciter quelqu’un.`
+            : `Annoncée à tous, sans dire qui l’a payée. ${COSTS.resurrectMax === 1 ? 'Une seule par partie' : `${COSTS.resurrectMax} par partie au plus`}, une par nuit : si quelqu’un te devance, tu gardes tes jetons.`}
+        </p>
+      </div>
+    )
+  }
+
   function options(id: string): ReactNode {
     if (id === 'casino') {
       const stake = params.stake ?? 0
       return (
-        <Options title={`Mise (${COSTS.casinoWinPct === 50 ? 'une chance sur deux' : `${COSTS.casinoWinPct} % de chance`} de doubler, ${jetons(COSTS.casinoMax)} au plus)`}>
+        <Options title={`Mise (${jetons(COSTS.casinoMax)} au plus)`}>
           <div className="flex flex-wrap gap-2">
             {Array.from({ length: COSTS.casinoMax + 1 }, (_, n) => (
               <button
@@ -96,7 +122,10 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
               </button>
             ))}
           </div>
-          <p className="text-xs text-ink/70">Perdu : la mise est perdue. Gagné : tu récupères le double.</p>
+          <p className="text-xs text-ink/70">
+            {COSTS.casinoDoublePct} % : tu récupères le double. {COSTS.casinoJackpotPct > 0 && <>{COSTS.casinoJackpotPct} % : jackpot, ×{COSTS.casinoJackpotMult} ! </>}
+            Sinon ({Math.max(0, 100 - COSTS.casinoDoublePct - COSTS.casinoJackpotPct)} %), la mise est perdue.
+          </p>
         </Options>
       )
     }
@@ -247,7 +276,7 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
       return (
         <Options title={`Interroger un fantôme (${jetons(COSTS.cimetiere)}) : il te confie son suspect`}>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => onChoose('cimetiere', {})} className={chip(!params.ghost)}>
+            <button type="button" onClick={() => onChoose('cimetiere', {})} className={chip(!params.ghost && !params.revive)}>
               Personne (gratuit)
             </button>
             {ghosts.map((g) => (
@@ -259,6 +288,7 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
           {ghosts.length === 0 && <p className="text-xs text-ink/70">Aucun fantôme à interroger (les Saboteurs éliminés ne parlent pas).</p>}
           {!canPay && <p className="text-xs text-ink/70">Il te faut {jetons(COSTS.cimetiere)} pour interroger un fantôme.</p>}
           <p className="text-xs text-ink/70">Un fantôme peut mentir.</p>
+          {revive()}
         </Options>
       )
     }
@@ -268,7 +298,7 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
       return (
         <Options title={`Choisir une tombe (${jetons(COSTS.cimetiere)}) : si un fantôme l’a choisie, tu apprends son suspect`}>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => onChoose('cimetiere', {})} className={chip(tomb === undefined)}>
+            <button type="button" onClick={() => onChoose('cimetiere', {})} className={chip(tomb === undefined && !params.revive)}>
               Aucune (gratuit)
             </button>
             {Array.from({ length: COSTS.tombCount }, (_, i) => i + 1).map((n) => (
@@ -284,6 +314,7 @@ export default function NightPanel({ player, others, tokens, saboteurs, isSabote
             ))}
           </div>
           {!canPay && <p className="text-xs text-ink/70">Il te faut {jetons(COSTS.cimetiere)} pour choisir une tombe.</p>}
+          {revive()}
         </Options>
       )
     }

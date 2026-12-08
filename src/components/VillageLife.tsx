@@ -9,7 +9,7 @@ import type { LifeItem } from '../data/villageLife'
  */
 const SCALE = 4
 
-function Strip({ it, mode }: { it: LifeItem; mode: 'day' | 'night' }) {
+export function Strip({ it, mode }: { it: LifeItem; mode: 'day' | 'night' }) {
   const strip = (
     <svg x={0} y={0} width={it.w * SCALE} height={it.h * SCALE} viewBox={`0 0 ${it.w} ${it.h}`} overflow="hidden">
       <image
@@ -39,8 +39,9 @@ function Strip({ it, mode }: { it: LifeItem; mode: 'day' | 'night' }) {
   )
 }
 
-export default function VillageLife({ mode }: { mode: 'day' | 'night' }) {
-  const items = VILLAGE_LIFE.filter((it) => it.modes === 'both' || it.modes === mode)
+// omitCanopy : les feuillages sont alors dessinés par VillageWalkers, triés avec les habitants (profondeur)
+export default function VillageLife({ mode, omitCanopy = false }: { mode: 'day' | 'night'; omitCanopy?: boolean }) {
+  const items = VILLAGE_LIFE.filter((it) => (it.modes === 'both' || it.modes === mode) && !(omitCanopy && it.sprite === 'canopy'))
   return (
     <g pointerEvents="none" aria-hidden="true">
       {mode === 'night' && (

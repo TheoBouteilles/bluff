@@ -60,7 +60,9 @@ export const SETTING_GROUPS: SettingGroup[] = [
     title: 'Lieux et prix',
     settings: [
       { key: 'casino_max', label: 'Casino : mise maximale', min: 0, max: 9, default: 3 },
-      { key: 'casino_win_pct', label: 'Casino : chance de gagner', min: 0, max: 100, step: 10, unit: '%', default: 60 },
+      { key: 'casino_double_pct', label: 'Casino : chance de doubler', min: 0, max: 100, step: 10, unit: '%', default: 50 },
+      { key: 'casino_jackpot_pct', label: 'Casino : chance de jackpot', min: 0, max: 100, step: 5, unit: '%', default: 10, hint: 'En plus de la précédente ; le reste du temps, la mise est perdue' },
+      { key: 'casino_jackpot_mult', label: 'Casino : multiplicateur du jackpot', min: 2, max: 10, default: 5, format: (v) => `×${v}`, showIf: (s) => s('casino_jackpot_pct') > 0 },
       { key: 'casino_sabotage_steal', label: 'Casino saboté : le Saboteur empoche', min: 0, max: 1, default: 1, format: yesNo, hint: 'La moitié des mises jouées (arrondie au supérieur)' },
       { key: 'don_cost', label: 'Taverne : cadeau', min: 0, max: 9, default: 1 },
       { key: 'rumeur3_cost', label: 'Taverne : rumeur sur 3 joueurs', min: 0, max: 9, default: 2 },
@@ -75,6 +77,8 @@ export const SETTING_GROUPS: SettingGroup[] = [
       { key: 'cemetery_cost', label: 'Cimetière', min: 0, max: 9, default: 1 },
       { key: 'cemetery_named', label: 'Cimetière : fantôme choisi par son nom', min: 0, max: 1, default: 1, format: yesNo, hint: 'Non : tombes numérotées' },
       { key: 'tomb_count', label: 'Nombre de tombes', min: 2, max: 6, default: 3, showIf: (s) => s('cemetery_named') === 0 },
+      { key: 'resurrect_max', label: 'Cimetière : résurrections par partie', min: 0, max: 5, default: 1, hint: '0 : pas de résurrection' },
+      { key: 'resurrect_cost', label: 'Cimetière : prix d’une résurrection', min: 0, max: 20, default: 7, showIf: (s) => s('resurrect_max') > 0 },
     ],
   },
   {

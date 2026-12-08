@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import DayPanel from '../components/DayPannel'
 import EndPanel from '../components/EndPannel'
@@ -6,6 +6,7 @@ import GhostPanel from '../components/GhostPannel'
 import HoldToReveal from '../components/HoldToReveal'
 import NightPanel from '../components/NightPannel'
 import PhaseTransition from '../components/PhaseTransition'
+import { VillagersProvider } from '../components/VillageWalkers'
 import type { TransitionKind } from '../components/PhaseTransition'
 import ResultPanel from '../components/ResultPannel'
 import RoleCard from '../components/RoleCard'
@@ -160,6 +161,9 @@ export default function Game() {
     if (room && (room.phase !== 'night' || room.round > 1)) setRoleOpen(false)
   }, [room?.phase, room?.round])
 
+  // Habitants de la carte : décor commun, positions tirées au hasard sur chaque appareil
+  const villagers = useMemo(() => players.map((p) => ({ id: p.id, avatar: p.avatar, look: p.look, alive: p.is_alive })), [players])
+
   if (state === 'loading') {
     return <Screen><p className="mt-24 text-center text-mist-d">Chargement…</p></Screen>
   }
@@ -297,6 +301,7 @@ export default function Game() {
   }
 
   return (
+    <VillagersProvider villagers={villagers}>
     <Screen>
       {transition && (
         <PhaseTransition
@@ -305,6 +310,7 @@ export default function Game() {
           round={room.round}
           players={players}
           deaths={report ? report.deaths.map((d) => d.player_id) : null}
+          revived={report?.revived ?? []}
           eliminated={resultOfRound ? { id: resultOfRound.eliminated_id, team: resultOfRound.eliminated_team } : null}
           runoffNames={room.vote_candidates?.map((id) => players.find((p) => p.id === id)?.nickname ?? '?')}
           winner={room.winner}
@@ -445,6 +451,8 @@ export default function Game() {
           closed={players.some((p) => !p.is_alive) ? closed : [...closed, 'cimetiere']}
           ghosts={players.filter((p) => !p.is_alive && teamRevealed(p.id) !== 'saboteurs')}
           namedCemetery={namedCemetery}
+          dead={players.filter((p) => !p.is_alive)}
+          canRevive={(room.revived_count ?? 0) < (cfg.settings.resurrect_max ?? 1)}
           allyInfo={vision ? vision.allies.map((a) => ({
             name: players.find((p) => p.id === a.player_id)?.nickname ?? '?',
             location: a.location ?? null,
@@ -492,5 +500,6 @@ export default function Game() {
         <Button variant="ghost" onClick={backToLobby}>Retour au salon (nouvelle distribution)</Button>
       )}
     </Screen>
+    </VillagersProvider>
   )
 }

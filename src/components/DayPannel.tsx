@@ -25,7 +25,9 @@ export default function DayPanel({ report, players }: Props) {
   if (r.casino) {
     events.push(
       r.casino.won
-        ? <>🎰 Tu as misé {jetons(r.casino.stake)} et gagné : <strong className="text-gold">+{jetons(r.casino.stake)}</strong>.</>
+        ? r.casino.jackpot
+          ? <>🎰 <strong className="text-gold">Jackpot !</strong> Tu as misé {jetons(r.casino.stake)} et touché ×{r.casino.mult} : <strong className="text-gold">+{jetons(r.casino.stake * ((r.casino.mult ?? 2) - 1))}</strong>.</>
+          : <>🎰 Tu as misé {jetons(r.casino.stake)} et gagné le double : <strong className="text-gold">+{jetons(r.casino.stake * ((r.casino.mult ?? 2) - 1))}</strong>.</>
         : <>🎰 Tu as misé {jetons(r.casino.stake)} et tout perdu.</>,
     )
   }
@@ -97,6 +99,15 @@ export default function DayPanel({ report, players }: Props) {
       }
     }
   }
+  if (r.resurrection) {
+    const z = r.resurrection
+    events.push(
+      z.ok ? <>✨ Tu as payé {jetons(COSTS.resurrect)} : <strong className="text-gold">{nameOf(z.target)}</strong> est revenu d’entre les morts. Personne ne sait que c’est toi.</>
+        : z.reason === 'taken' ? <>✨ Quelqu’un a ramené un mort avant toi cette nuit : tu gardes tes jetons.</>
+        : z.reason === 'tokens' ? <>✨ Tu n’avais plus de quoi payer la résurrection.</>
+        : <>✨ La résurrection n’était plus possible : tu gardes tes jetons.</>,
+    )
+  }
   if (r.sabotage) {
     events.push(
       r.sabotage.success ? (
@@ -123,6 +134,17 @@ export default function DayPanel({ report, players }: Props) {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      {report && (report.revived ?? []).length > 0 && (
+        <section className="flex items-center gap-3 border-2 border-gold bg-gold/15 p-4">
+          <Px name="ghost" scale={2} className="shrink-0" />
+          <div>
+            <h2 className="text-lg font-bold text-gold">Un miracle au Cimetière !</h2>
+            <ul className="mt-1 text-sm text-paper">
+              {(report.revived ?? []).map((id) => <li key={id}><strong>{nameOf(id)}</strong> est revenu d’entre les morts.</li>)}
+            </ul>
+          </div>
         </section>
       )}
       {report && report.deaths.length === 0 && (

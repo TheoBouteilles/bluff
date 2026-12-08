@@ -17,7 +17,7 @@ export const LOCATIONS: GameLocation[] = [
   { id: 'casino', name: 'Casino', icon: Dices, description: 'Tenter sa chance pour gagner des jetons.', visibleCrossing: true,
     rules: () => [
       `Tu peux miser de 1 à ${jetons(COSTS.casinoMax)} (ou ne pas miser).`,
-      `${COSTS.casinoWinPct === 50 ? 'Une chance sur deux' : `${COSTS.casinoWinPct} % de chance`} : tu gagnes le double de ta mise, sinon tu la perds.`,
+      `${COSTS.casinoDoublePct} % de chance de gagner le double de ta mise${COSTS.casinoJackpotPct > 0 ? `, ${COSTS.casinoJackpotPct} % de chance de jackpot : ×${COSTS.casinoJackpotMult}` : ''}. Sinon (${Math.max(0, 100 - COSTS.casinoDoublePct - COSTS.casinoJackpotPct)} %), tu perds ta mise.`,
       'Les joueurs présents au Casino se voient entre eux à l’aube.',
     ] },
   { id: 'taverne', name: 'Taverne', icon: Beer, description: 'Offrir des jetons et acheter des rumeurs.', visibleCrossing: true,
@@ -44,12 +44,13 @@ export const LOCATIONS: GameLocation[] = [
       'Le trucage échoue (jetons perdus) si au moins deux joueurs sont à la Mairie cette nuit. Ils se voient alors à l’aube et l’échec leur est annoncé.',
       'Un trucage réussi reste secret : seul le total des voix est public.',
     ] },
-  { id: 'cimetiere', name: 'Cimetière', icon: Ghost, description: 'Interroger les fantômes.', visibleCrossing: true,
+  { id: 'cimetiere', name: 'Cimetière', icon: Ghost, description: 'Interroger les fantômes, ou ramener un mort.', visibleCrossing: true,
     rules: () => [
       'Le Cimetière n’ouvre qu’après le premier mort de la partie.',
       'Tombes nominatives (réglage par défaut) : tu choisis par son nom le fantôme à interroger (les Saboteurs éliminés ne parlent pas) et il te confie son suspect.',
       'Sinon, tombes numérotées : chaque fantôme a choisi une tombe en secret ; si tu choisis la même, il te confie son suspect.',
       `Interroger coûte ${jetons(COSTS.cimetiere)}. Tu peux aussi y aller sans interroger personne : c’est gratuit, mais tu n’apprends rien. Un fantôme peut mentir.`,
+      ...(COSTS.resurrectMax > 0 ? [`Résurrection : pour ${jetons(COSTS.resurrect)}, tu ramènes à la vie un mort de ton choix (Saboteurs compris). Il revient à l’aube avec son rôle et ses jetons ; tout le monde l’apprend, mais personne ne sait qui l’a ramené. ${COSTS.resurrectMax === 1 ? 'Une seule résurrection par partie' : `${COSTS.resurrectMax} résurrections par partie au plus`}, une par nuit.`] : []),
       'Les joueurs présents au Cimetière se voient à l’aube. Attention : on peut y être tué comme ailleurs.',
     ] },
   { id: 'maison', name: 'Rester chez soi', icon: Home, description: 'Un alibi tranquille, sans effet.', visibleCrossing: false,

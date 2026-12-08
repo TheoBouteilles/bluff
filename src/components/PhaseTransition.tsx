@@ -16,6 +16,7 @@ type Props = {
   round: number
   players: Player[]
   deaths?: string[] | null // aube : joueurs morts cette nuit (null = pas encore connu)
+  revived?: string[] // aube : joueurs ressuscités cette nuit (0030)
   eliminated?: { id: string | null; team: string | null } | null // résultat du vote (null = pas encore connu)
   runoffNames?: string[]
   winner?: string | null
@@ -34,7 +35,7 @@ const BG: Record<TransitionKind, string> = {
   ended: 'linear-gradient(to bottom, #101820 0, #101820 40%, #182230 40%)',
 }
 
-export default function PhaseTransition({ kind, round, players, deaths, eliminated, runoffNames, winner, onDone }: Props) {
+export default function PhaseTransition({ kind, round, players, deaths, revived = [], eliminated, runoffNames, winner, onDone }: Props) {
   const [leaving, setLeaving] = useState(false)
   // Le texte attend les données (morts, résultat) : la durée court à partir du moment où elles sont là
   const waiting = (kind === 'day' && deaths == null) || (kind === 'result' && eliminated == null)
@@ -73,16 +74,21 @@ export default function PhaseTransition({ kind, round, players, deaths, eliminat
       art = <Px name="sun" scale={8} className="animate-[tr-rise_1.4s_cubic-bezier(.2,.8,.3,1)_both]" />
       over = `Manche ${round}`
       title = 'L’aube se lève'
-      sub = deaths == null ? '…'
-        : deaths.length === 0 ? 'Tout le monde a survécu à la nuit.'
-        : (
-          <span className="flex flex-col items-center gap-2">
-            <span className="flex justify-center gap-2">
-              {deaths.map((id) => <Px key={id} name="skull" scale={3} className="animate-[tr-drop_500ms_900ms_steps(4)_both]" />)}
-            </span>
-            <span><strong className="text-paper">{deaths.map(nameOf).join(', ')}</strong> {deaths.length > 1 ? 'n’ont' : 'n’a'} pas survécu à la nuit.</span>
-          </span>
-        )
+      sub = deaths == null ? '…' : (
+        <span className="flex flex-col items-center gap-2">
+          {deaths.length === 0 ? <span>Tout le monde a survécu à la nuit.</span> : (
+            <>
+              <span className="flex justify-center gap-2">
+                {deaths.map((id) => <Px key={id} name="skull" scale={3} className="animate-[tr-drop_500ms_900ms_steps(4)_both]" />)}
+              </span>
+              <span><strong className="text-paper">{deaths.map(nameOf).join(', ')}</strong> {deaths.length > 1 ? 'n’ont' : 'n’a'} pas survécu à la nuit.</span>
+            </>
+          )}
+          {revived.length > 0 && (
+            <span className="mt-1 text-gold">✨ <strong>{revived.map(nameOf).join(', ')}</strong> {revived.length > 1 ? 'sont revenus' : 'est revenu'} d’entre les morts !</span>
+          )}
+        </span>
+      )
       break
     case 'vote':
       art = <Px name="crown" scale={7} className="animate-pop" />

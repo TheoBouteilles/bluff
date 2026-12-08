@@ -15,6 +15,7 @@ export type Room = {
   vote_candidates: string[] | null
   sudden_death: boolean
   started_at?: string | null // lancement de la partie (migration 0019)
+  revived_count?: number // résurrections déjà faites dans la partie (migration 0030)
 }
 
 export type Player = {

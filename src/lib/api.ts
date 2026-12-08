@@ -22,6 +22,7 @@ const MESSAGES: Record<string, string> = {
   location_closed: 'Ce lieu est fermé cette nuit.',
   maison_twice: 'Tu ne peux pas rester chez toi deux nuits de suite.',
   not_enough_tokens: 'Pas assez de jetons pour cette action.',
+  resurrect_used: 'Plus aucune résurrection possible dans cette partie.',
   invalid_params: 'Choix invalide.',
   avatar_locked: 'Ce personnage se débloque avec un trophée.',
   not_vote: 'Le vote n’est pas ouvert.',
@@ -68,10 +69,11 @@ export type NightParams = {
   rig?: 'boost' | 'shield'
   tomb?: number
   ghost?: string
+  revive?: string // Cimetière : ressusciter ce mort (0030)
 }
 
 export type NightResult = {
-  casino?: { stake: number; won: boolean }
+  casino?: { stake: number; won: boolean; mult?: number; jackpot?: boolean }
   don?: { target: string; amount: number; ok?: boolean }
   gifts_received?: number
   rumeur?: { targets: string[]; has_saboteur: boolean }
@@ -79,6 +81,7 @@ export type NightResult = {
   sabotage?: { location: string; success: boolean; shared?: boolean }
   casino_steal?: number
   cimetiere?: { tomb?: number; ghost?: string; ok: boolean; spirits: { ghost_id: string; suspect_id: string | null }[] }
+  resurrection?: { target: string; ok: boolean; reason?: 'taken' | 'unavailable' | 'tokens' }
   mairie?: { attempted: boolean; success: boolean; crowded?: boolean; rig?: 'boost' | 'shield'; target?: string | null }
 }
 
@@ -90,6 +93,7 @@ export type DawnReport = {
   cry: boolean
   killed: boolean
   deaths: { player_id: string; location: string | null }[]
+  revived?: string[] // ressuscités cette nuit (public, 0030)
 }
 
 export const submitNightAction = (roomId: string, location: string, playerId?: string, params: NightParams = {}) =>
@@ -240,6 +244,7 @@ export type RecapNight = {
   deaths: { player_id: string; location: string | null }[]
   sabotages: { player_id: string; location: string; success: boolean }[]
   rigs: { player_id: string; kind: 'boost' | 'shield' | 'backfire'; target_id: string | null }[]
+  revivals?: { player_id: string; target_id: string }[] // résurrections (0030)
 }
 export type GameRecap = {
   players: RecapPlayer[]

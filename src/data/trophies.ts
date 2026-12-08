@@ -11,7 +11,7 @@ export const TROPHIES: Trophy[] = [
   { id: 'fin_limier', name: 'Fin limier', emoji: '🔎', description: 'Voter contre un Saboteur 3 manches de suite.' },
   { id: 'loup_solitaire', name: 'Loup solitaire', emoji: '🐺', description: 'Gagner en étant le dernier Saboteur en vie.' },
   { id: 'massacre', name: 'Massacre', emoji: '🔪', description: 'En Saboteur, 3 meurtres dans une même partie.' },
-  { id: 'jackpot', name: 'Jackpot', emoji: '🎰', description: 'Gagner au Casino avec la mise maximale.' },
+  { id: 'jackpot', name: 'Jackpot', emoji: '🎰', description: 'Décrocher le jackpot au Casino (×5).' },
   { id: 'ruine', name: 'Ruiné', emoji: '💸', description: 'Perdre 3 mises de suite au Casino.' },
   { id: 'maire_vereux', name: 'Maire véreux', emoji: '🎩', description: 'Truquer la Mairie et faire éliminer sa cible.' },
   { id: 'main_dans_le_sac', name: 'Pris la main dans le sac', emoji: '🫣', description: 'Rater un trucage à la Mairie.' },

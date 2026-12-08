@@ -242,9 +242,9 @@ begin
 
   ---------------------------------------------------------------------------
   -- 9. Récap de fin de partie (migration 0022)
-  --    5 joueurs : T1 Saboteur tue T2 à la taverne ; T3 mise 3 au Casino (gain garanti)
+  --    5 joueurs : T1 Saboteur tue T2 à la taverne ; T3 mise 3 au Casino (jackpot x5 garanti, 0030)
   ---------------------------------------------------------------------------
-  r := pg_temp.mkroom('TQHA', 5, '{"kill_tie_pct": 100, "casino_win_pct": 100}'); rid := r[1];
+  r := pg_temp.mkroom('TQHA', 5, '{"kill_tie_pct": 100, "casino_double_pct": 0, "casino_jackpot_pct": 100}'); rid := r[1];
   perform pg_temp.as_player(r[2]); perform public.start_game(rid);
   perform pg_temp.set_role(r[2], 'saboteur_simple');
   for i in 3..6 loop perform pg_temp.set_role(r[i], 'villageois_simple'); end loop;
@@ -257,6 +257,8 @@ begin
     (rid, 1, r[2], 'taverne', '{}'), (rid, 1, r[3], 'taverne', '{}'), (rid, 1, r[4], 'casino', '{"stake":3}'),
     (rid, 1, r[5], 'maison', '{}'), (rid, 1, r[6], 'casino', '{"stake":0}');
   perform public.resolve_night(rid);
+  select tokens into v_int from public.player_secrets where player_id = r[4];
+  if v_int <> 17 then raise exception 'ÉCHEC [Casino x5] : % jeton(s) au lieu de 17 (5 - 3 + 15)', v_int; end if; ok := ok + 1;
   update public.rooms set phase = 'ended', status = 'ended', winner = 'villageois' where id = rid;
   perform pg_temp.as_player(r[4]);
   v_txt := public.get_game_recap(rid)::text;
@@ -266,7 +268,7 @@ begin
                  where x->>'player_id' = r[3]::text and x->'feats' ? 'mauvais_endroit') then
     raise exception 'ÉCHEC [récap] : exploit « Mauvais endroit » absent'; end if; ok := ok + 1;
   if not exists (select 1 from jsonb_array_elements(v_txt::jsonb->'players') x
-                 where x->>'player_id' = r[4]::text and x->'feats' ? 'jackpot' and (x->>'casino_net')::int = 3) then
+                 where x->>'player_id' = r[4]::text and x->'feats' ? 'jackpot' and (x->>'casino_net')::int = 12) then
     raise exception 'ÉCHEC [récap] : Casino ou exploit « Jackpot » faux'; end if; ok := ok + 1;
   if jsonb_array_length(v_txt::jsonb->'nights'->0->'moves') <> 5 then
     raise exception 'ÉCHEC [récap] : déplacements de la nuit incomplets'; end if; ok := ok + 1;
@@ -280,10 +282,10 @@ begin
   ---------------------------------------------------------------------------
   -- 10. Réglages revus après les parties tests (migration 0023)
   ---------------------------------------------------------------------------
-  if public.game_param('kill_tie_pct') <> 60 or public.game_param('casino_win_pct') <> 60
-     or public.game_param('vote_runoff_max') <> 2 then
-    raise exception 'ÉCHEC [défauts 0023] : égalité %, Casino %, revotes %', public.game_param('kill_tie_pct'),
-      public.game_param('casino_win_pct'), public.game_param('vote_runoff_max'); end if; ok := ok + 1;
+  if public.game_param('kill_tie_pct') <> 60 or public.game_param('casino_double_pct') <> 50
+     or public.game_param('casino_jackpot_pct') <> 10 or public.game_param('vote_runoff_max') <> 2 then
+    raise exception 'ÉCHEC [défauts 0023/0030] : égalité %, Casino %/%, revotes %', public.game_param('kill_tie_pct'),
+      public.game_param('casino_double_pct'), public.game_param('casino_jackpot_pct'), public.game_param('vote_runoff_max'); end if; ok := ok + 1;
 
   -- Un seul Saboteur (5 joueurs) : rumeur sur 3 joueurs uniquement, 3 jetons ; Poste de garde à 2
   r := pg_temp.mkroom('TQIA', 5); rid := r[1];
@@ -498,6 +500,62 @@ begin
     raise exception 'ÉCHEC [Lapin chanceux] : avatar choisi sans le trophée';
   exception when others then if sqlerrm not like '%avatar_locked%' then raise; end if;
   end; ok := ok + 1;
+
+  ---------------------------------------------------------------------------
+  -- 17. Résurrection au Cimetière (migration 0030)
+  --     T5 est mort ; T2 et T3 veulent le ramener (T2 en premier) ; T4 n'a pas assez de jetons
+  ---------------------------------------------------------------------------
+  r := pg_temp.mkroom('TQOA', 5); rid := r[1];
+  perform pg_temp.as_player(r[2]); perform public.start_game(rid);
+  perform pg_temp.set_role(r[2], 'villageois_simple', 8); perform pg_temp.set_role(r[3], 'villageois_simple', 8);
+  perform pg_temp.set_role(r[4], 'villageois_simple', 6); perform pg_temp.set_role(r[5], 'villageois_simple');
+  perform pg_temp.set_role(r[6], 'saboteur_simple');
+  update public.players set is_alive = false where id = r[5];
+  insert into public.ghost_hints (player_id, suspect_id, updated_round) values (r[5], r[6], 1);
+  perform pg_temp.as_player(r[4]);
+  begin
+    perform public.submit_night_action(rid, 'cimetiere', null, jsonb_build_object('revive', r[5]));
+    raise exception 'ÉCHEC [Résurrection] : acceptée sans assez de jetons';
+  exception when others then if sqlerrm not like '%not_enough_tokens%' then raise; end if;
+  end; ok := ok + 1;
+  begin
+    perform public.submit_night_action(rid, 'cimetiere', null, jsonb_build_object('revive', r[3]));
+    raise exception 'ÉCHEC [Résurrection] : un vivant peut être « ressuscité »';
+  exception when others then if sqlerrm not like '%invalid_target%' then raise; end if;
+  end; ok := ok + 1;
+  perform pg_temp.as_player(r[2]);
+  perform public.submit_night_action(rid, 'cimetiere', null, jsonb_build_object('revive', r[5]));
+  insert into public.night_actions (room_id, round, player_id, location, params, created_at) values
+    (rid, 1, r[3], 'cimetiere', jsonb_build_object('revive', r[5]), now() + interval '1 second'),
+    (rid, 1, r[4], 'maison', '{}', now()), (rid, 1, r[6], 'maison', '{}', now());
+  perform public.resolve_night(rid);
+  if not (select is_alive from public.players where id = r[5]) then
+    raise exception 'ÉCHEC [Résurrection] : T5 est toujours mort'; end if; ok := ok + 1;
+  if (select tokens from public.player_secrets where player_id = r[2]) <> 1 then
+    raise exception 'ÉCHEC [Résurrection] : T2 n''a pas payé 7 jetons'; end if; ok := ok + 1;
+  if (select tokens from public.player_secrets where player_id = r[3]) <> 8
+     or (select result->'resurrection'->>'reason' from public.night_actions where room_id = rid and round = 1 and player_id = r[3]) <> 'taken' then
+    raise exception 'ÉCHEC [Résurrection] : le second a payé ou n''a pas été prévenu'; end if; ok := ok + 1;
+  if exists (select 1 from public.ghost_hints where player_id = r[5]) then
+    raise exception 'ÉCHEC [Résurrection] : le suspect du fantôme n''a pas été effacé'; end if; ok := ok + 1;
+  perform pg_temp.as_player(r[4]);
+  if not ((public.get_dawn_report(rid, 1, null)->'revived') ? r[5]::text) then
+    raise exception 'ÉCHEC [Résurrection] : absente du rapport d''aube'; end if; ok := ok + 1;
+  if (select revived_count from public.rooms where id = rid) <> 1 then
+    raise exception 'ÉCHEC [Résurrection] : compteur public du salon non mis à jour'; end if; ok := ok + 1;
+  -- une seule par partie (par défaut) : la suivante est refusée
+  update public.players set is_alive = false where id = r[5];
+  update public.rooms set phase = 'night', round = 2 where id = rid;
+  perform pg_temp.as_player(r[3]);
+  begin
+    perform public.submit_night_action(rid, 'cimetiere', null, jsonb_build_object('revive', r[5]));
+    raise exception 'ÉCHEC [Résurrection] : deuxième résurrection acceptée';
+  exception when others then if sqlerrm not like '%resurrect_used%' then raise; end if;
+  end; ok := ok + 1;
+  perform pg_temp.as_player(r[2]);                                           -- l'hôte revient au salon
+  perform public.reset_room(rid);
+  if (select revived_count from public.rooms where id = rid) <> 0 or exists (select 1 from public.resurrections where room_id = rid) then
+    raise exception 'ÉCHEC [Résurrection] : non remise à zéro au retour au salon'; end if; ok := ok + 1;
 
   raise exception 'TESTS OK : % vérifications réussies (transaction annulée)', ok;
 end $tests$;

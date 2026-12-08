@@ -14,4 +14,6 @@ try:
     village_life.build(save)
 except ImportError:
     pass
+import village_nav  # graphe des chemins des habitants (après la carte)
+village_nav.build()
 print('ok')

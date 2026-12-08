@@ -30,12 +30,13 @@ export default function RulesPanel({ settings }: Props) {
   const solos = SOLO_ROLES.filter((r) => s(`solo_${r.id}_on`) === 1)
   const j = (n: number) => `${n} jeton${n > 1 ? 's' : ''}`
   const costs: Record<string, string> = {
-    casino: `Mise de 0 à ${s('casino_max')} jetons, ${s('casino_win_pct')} % de chance de gagner le double.`,
+    casino: `Mise de 0 à ${s('casino_max')} jetons : ${s('casino_double_pct')} % de chance de gagner le double${s('casino_jackpot_pct') > 0 ? `, ${s('casino_jackpot_pct')} % de jackpot (×${s('casino_jackpot_mult')})` : ''}, sinon la mise est perdue.`,
     taverne: `Cadeau : ${j(s('don_cost'))}. Rumeur sur 3 joueurs : ${j(s('rumeur3_cost'))}, sur 2 joueurs : ${j(s('rumeur2_cost'))}.${s('rumeur_solo_only') === 1 ? ` Avec un seul Saboteur : exactement 3 cibles, ${j(s('rumeur_small_cost'))}.` : ''}`,
     planque: `Saboteurs : ${j(s('planque_cost'))} pour saboter un lieu en secret, la même nuit. ${s('planque_kill_first') === 1 ? 'Le meurtre est résolu avant le sabotage.' : 'Un intrus présent fait échouer le sabotage, même s’il meurt.'}${s('casino_sabotage_steal') === 1 ? ' Casino saboté : le Saboteur empoche la moitié des mises jouées.' : ''}`,
     poste_garde: `Enquête sur un joueur : ${j(s('poste_garde_cost'))} avec un seul Saboteur, ${j(s('poste_garde_cost_multi'))} avec 2 Saboteurs ou plus.`,
     mairie: `Trucage : ${j(s('mairie_cost'))} (+${s('mairie_boost')} voix contre un joueur, ou ${s('mairie_boost')} voix de moins contre soi).`,
-    cimetiere: s('cemetery_named') === 1 ? `Interroger un fantôme par son nom : ${j(s('cemetery_cost'))}. Ouvert après le premier mort.` : `Choisir une tombe : ${j(s('cemetery_cost'))} (${s('tomb_count')} tombes). Ouvert après le premier mort.`,
+    cimetiere: (s('cemetery_named') === 1 ? `Interroger un fantôme par son nom : ${j(s('cemetery_cost'))}. Ouvert après le premier mort.` : `Choisir une tombe : ${j(s('cemetery_cost'))} (${s('tomb_count')} tombes). Ouvert après le premier mort.`)
+      + (s('resurrect_max') > 0 ? ` Ressusciter un mort : ${j(s('resurrect_cost'))} (${s('resurrect_max') === 1 ? 'une fois par partie' : `${s('resurrect_max')} fois par partie au plus`}).` : ''),
   }
   const nbSab = s('saboteurs_count')
   return (
@@ -109,6 +110,7 @@ export default function RulesPanel({ settings }: Props) {
             ? 'Chaque nuit, il observe gratuitement un joueur vivant (il saura où il est allé) et désigne un suspect (il peut mentir).'
             : 'Chaque nuit, il observe gratuitement un joueur vivant (il saura où il est allé) et désigne un suspect (il peut mentir). Il choisit aussi une tombe, une fois pour toutes.',
           s('cemetery_named') === 1 ? 'Au Cimetière, un vivant interroge un fantôme non Saboteur par son nom et reçoit son suspect.' : 'Un vivant qui choisit la même tombe au Cimetière reçoit le suspect du fantôme.',
+          ...(s('resurrect_max') > 0 ? [`Résurrection : au Cimetière, un vivant peut payer ${j(s('resurrect_cost'))} pour ramener un mort (Saboteurs compris). Elle a lieu après les meurtres de la nuit ; le ressuscité revient à l’aube avec son rôle et ses jetons, annoncé à tous, sans que l’on sache qui l’a ramené.`] : []),
           ...(s('ghost_haunt_on') === 1 ? [`Fantôme Saboteur : chaque nuit il peut hanter un lieu (sauf une maison), sans voir où vont ses alliés ; si un Saboteur vivant y passe la nuit, la chance de meurtre gagne ${s('ghost_haunt_bonus_pct')} points par fantôme (ex. égalité ${s('kill_tie_pct')} % → ${Math.min(100, s('kill_tie_pct') + s('ghost_haunt_bonus_pct'))} %).`] : []),
           ...(s('saboteur_vision') === 1 ? ['Vision des Saboteurs : pendant la nuit, les Saboteurs vivants voient les lieux choisis par leurs alliés vivants. Les fantômes ne les voient pas.'] : []),
         ]} />

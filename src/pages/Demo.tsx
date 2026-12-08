@@ -9,6 +9,7 @@ import ResultPanel from '../components/ResultPannel'
 import RoleCard from '../components/RoleCard'
 import { Button, Note, Screen, Tabs, TitleBar, TokenBadge } from '../components/ui'
 import VotePanel from '../components/VotePannel'
+import { VillagersProvider } from '../components/VillageWalkers'
 import { AVATARS } from '../data/avatars'
 import { SIMPLE_ROLES, SOLO_ROLES } from '../data/roles'
 import SolitairePanel from '../components/SolitairePanel'
@@ -25,6 +26,7 @@ const P = (i: number, n: string, alive = true, host = false): Player => ({
 })
 const players = [P(0, 'Marcel', true, true), P(1, 'Jeanne'), P(2, 'Ahmed'), P(3, 'Lucie', false), P(4, 'Théo'), P(5, 'Nina'), P(6, 'Paul')]
 const me = players[4]
+const villagers = players.map((p, i) => ({ id: p.id, avatar: p.avatar, look: { t: i % 8, a: (i * 3) % 24 }, alive: p.is_alive }))
 const R = (i: number, o: Partial<GameRecap['players'][number]> = {}): GameRecap['players'][number] => ({
   player_id: `p${i}`, tokens: 2, killed_round: null, eliminated_round: null, nights: 3, kills: 0, casino_bets: 0, casino_net: 0,
   gifts_given: 0, gifts_received: 0, mairie_ok: 0, mairie_fail: 0, sabotages: 0, feats: [], new_trophies: [], ...o,
@@ -53,6 +55,7 @@ export default function Demo() {
   const [vote, setVote] = useState<string | null | undefined>(undefined)
   const noop = () => undefined
   return (
+    <VillagersProvider villagers={villagers}>
     <Screen>
       <TitleBar title="Vitrine" right={<TokenBadge count={3} />} />
       <div className="px-frame flex flex-wrap items-end gap-3 p-3">
@@ -77,15 +80,17 @@ export default function Demo() {
       <SolitairePanel secret={{ player_id: 'p4', role_id: 'fou', team: 'solitaires', tokens: 2 }} alive canAct goal={10} switchCost={2} onSide={noop} />
       <SolitairePanel secret={{ player_id: 'p4', role_id: 'fou', team: 'solitaires', tokens: 2, solo_won: true }} alive={false} canAct={false} goal={10} switchCost={2} onSide={noop} />
       <SettingsPanel settings={{ solitaires_on: 1, timers_on: 0, capitaliste_goal: 12 }} editable onChange={noop} onReset={noop} />
-      <NightPanel player={me} others={players.filter((p) => p.is_alive && p.id !== me.id)} tokens={3} saboteurs={2} isSaboteur choice={undefined} closed={['casino', 'cimetiere']} ghosts={[players[3]]} namedCemetery allyInfo={[{ name: 'Jeanne', location: 'taverne', validated: false }]} onValidate={noop} onCancel={noop} />
+      <NightPanel player={me} others={players.filter((p) => p.is_alive && p.id !== me.id)} tokens={3} saboteurs={2} isSaboteur choice={undefined} closed={['casino']} ghosts={[players[3]]} dead={[players[3]]} canRevive namedCemetery allyInfo={[{ name: 'Jeanne', location: 'taverne', validated: false }]} onValidate={noop} onCancel={noop} />
       <GhostPanel mode="night" round={2} self={players[3]} report={{ ghost: true, watches: [], suspect: null, tomb: null, haunt }} players={players} onWatch={noop} onHint={noop} tombCount={3} onTomb={noop} namedCemetery isSaboteur hauntPct={25} onHaunt={setHaunt} />
       <GhostPanel mode="night" round={2} self={players[3]} report={{ ghost: true, watches: [{ round: 2, target_id: 'p1', location: null }], suspect: null, tomb: null }} players={players} onWatch={noop} onHint={noop} tombCount={3} onTomb={noop} namedCemetery isSaboteur={false} hauntPct={25} onHaunt={noop} />
       <GhostPanel mode="info" round={2} self={players[3]} report={{ ghost: true, watches: [{ round: 1, target_id: 'p1', location: 'taverne' }], suspect: 'p2', tomb: null }} players={players} onWatch={noop} onHint={noop} tombCount={3} onTomb={noop} namedCemetery isSaboteur={false} hauntPct={25} onHaunt={noop} />
       <VotePanel player={me} others={players.filter((p) => p.is_alive && p.id !== me.id)} choice={vote} onVote={(t) => setVote(t)} onCancel={() => setVote(undefined)} />
       <DayPanel players={players} report={{ location: 'taverne', present: ['p1', 'p2'], result: { rumeur: { targets: ['p1', 'p2', 'p6'], has_saboteur: true } }, closed_next: [], cry: false, killed: false, deaths: [{ player_id: 'p3', location: null }] }} />
+      <DayPanel players={players} report={{ location: 'casino', present: [], result: { casino: { stake: 3, won: true, mult: 5, jackpot: true } }, closed_next: [], cry: false, killed: false, deaths: [], revived: ['p1'] }} />
       <DayPanel players={players} report={{ location: 'poste_garde', present: [], result: {}, closed_next: [], cry: false, killed: false, deaths: [] }} />
       <ResultPanel players={players} result={{ room_id: 'r', round: 2, eliminated_id: 'p3', eliminated_team: 'saboteurs', tied: false, tally: { p3: 4, p1: 2 }, runoffs: 0, drawn: false }} />
       <EndPanel demoRecap={demoRecap} meId={me.id} winner="villageois" players={players} roles={players.map((p, i) => ({ player_id: p.id, role_id: i % 3 === 0 ? 'saboteur_simple' : 'villageois_simple', team: i % 3 === 0 ? 'saboteurs' : 'villageois' }))} />
     </Screen>
+    </VillagersProvider>
   )
 }

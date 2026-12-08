@@ -11,6 +11,18 @@ R = random.Random(11)
 INK = K('ink')
 
 
+# Chemins de terre de la place vers chaque lieu (aussi utilisés par village_nav.py pour les promeneurs)
+PATHS = {
+    'mairie': ([(108, 120), (108, 74)], 10),
+    'casino': ([(84, 140), (60, 118), (40, 104)], 8),
+    'taverne': ([(132, 140), (160, 116), (180, 100)], 8),
+    'poste_garde': ([(70, 160), (50, 178)], 8),
+    'planque': ([(146, 160), (172, 178)], 8),
+    'cimetiere': ([(86, 184), (70, 210), (80, 232)], 8),
+    'maison': ([(130, 184), (150, 214), (170, 236)], 8),
+}
+
+
 # ============================================================ outils
 def shade_rect(c, x, y, w, h, ramp, j, top=1, right=-1, bottom=-1):
     c.rect(x, y, w, h, K(ramp, j))
@@ -178,13 +190,8 @@ def ground():
                     for dy in range(-wd, wd + 1):
                         if dx * dx + dy * dy <= rr * rr:
                             c.set(int(x + dx), int(y + dy), K('dirt', 2 + (1 if R.random() < .25 else 0) - (1 if R.random() < .1 else 0)))
-    path([(108, 120), (108, 74)], 10)                 # mairie
-    path([(84, 140), (60, 118), (40, 104)])           # tripot
-    path([(132, 140), (160, 116), (180, 100)])        # taverne
-    path([(70, 160), (50, 178)])                      # tour
-    path([(146, 160), (172, 178)])                    # planque
-    path([(86, 184), (70, 210), (80, 232)])           # cimetière
-    path([(130, 184), (150, 214), (170, 236)])        # maison
+    for pts, wd in PATHS.values():
+        path(pts, wd)
     # place pavée
     cx, cy = 108, 156
     for y in range(H):

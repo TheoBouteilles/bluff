@@ -2,6 +2,7 @@ import { useId, type KeyboardEvent } from 'react'
 import { LOCATIONS } from '../data/locations'
 import { VILLAGE_SIZE, VILLAGE_SPOTS } from '../data/villageSpots'
 import VillageLife from './VillageLife'
+import VillageWalkers, { useVillagers } from './VillageWalkers'
 
 type Props = {
   selected?: string
@@ -19,6 +20,7 @@ type Props = {
 export default function VillageMap({ selected, closed = [], mode = 'night', readonly = false, onSelect, marks = {}, label: mapLabel, badges = {} }: Props) {
   const { w: VW, h: VH } = VILLAGE_SIZE
   const uid = useId().replace(/:/g, '') // identifiants SVG uniques si plusieurs cartes sont affichées
+  const walkers = useVillagers().length > 0 // joueurs du salon qui se promènent (VillagersProvider)
   const keyHandler = (id: string, enabled: boolean) => (e: KeyboardEvent) => {
     if (enabled && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault()
@@ -48,7 +50,8 @@ export default function VillageMap({ selected, closed = [], mode = 'night', read
         </filter>
       </defs>
       <image href={`/px/village2/base_${mode}.png`} x="0" y="0" width={VW} height={VH} style={{ imageRendering: 'pixelated' }} />
-      <VillageLife mode={mode} />
+      <VillageLife mode={mode} omitCanopy={walkers} />
+      {walkers && <VillageWalkers mode={mode} />}
       {/* Lieux fermés grisés, dessinés avant les étiquettes pour ne jamais les recouvrir */}
       {closed.map((id) => VILLAGE_SPOTS[id] && (
         <g key={id} pointerEvents="none">

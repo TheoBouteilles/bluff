@@ -141,6 +141,9 @@ export default function GameRecap({ recap, players, meId, debug = false }: Props
                   {n.sabotages.map((s) => (
                     <p key={`s${s.player_id}`}>💀 <Name id={s.player_id} /> {s.success ? 'a saboté' : 'a tenté de saboter'} : <strong className="text-paper">{locName(s.location)}</strong>{s.success ? '' : ' (raté)'}.</p>
                   ))}
+                  {(n.revivals ?? []).map((z) => (
+                    <p key={`z${z.target_id}`}>✨ <Name id={z.player_id} /> a ressuscité <Name id={z.target_id} /> au Cimetière.</p>
+                  ))}
                   {n.rigs.map((g) => (
                     <p key={`m${g.player_id}`}>🏛 <Name id={g.player_id} /> {g.kind === 'boost' ? <>a truqué le vote contre <Name id={g.target_id} />.</> : g.kind === 'shield' ? 's’est retiré une voix au vote.' : 'a truqué une Mairie sabotée et s’est pris une voix.'}</p>
                   ))}

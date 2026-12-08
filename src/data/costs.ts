@@ -1,5 +1,5 @@
 // Coûts des lieux. Valeurs par défaut ; elles sont remplacées par les réglages du salon
-// (voir useRoomSettings, qui appelle applySettingsToCosts). Alignées sur la fonction SQL « game_param » (0023).
+// (voir useRoomSettings, qui appelle applySettingsToCosts). Alignées sur la fonction SQL « game_param » (0023, 0030).
 export const COSTS = {
   posteGarde: 2, // avec un seul Saboteur dans la partie
   posteGardeMulti: 1, // avec 2 Saboteurs ou plus
@@ -9,9 +9,13 @@ export const COSTS = {
   don: 1,
   mairie: 2, // trucage du vote
   casinoMax: 3,
-  casinoWinPct: 60,
+  casinoDoublePct: 50, // chance de doubler la mise
+  casinoJackpotPct: 10, // chance de jackpot, en plus
+  casinoJackpotMult: 5,
   cimetiere: 1, // choisir une tombe
   tombCount: 3,
+  resurrect: 7, // ressusciter un mort au Cimetière
+  resurrectMax: 1, // par partie (0 = désactivée)
   mairieBoost: 1, // voix ajoutées contre un joueur, ou retirées contre soi
   rumeurSoloOnly: 1, // 1 = avec un seul Saboteur, rumeur sur 3 joueurs uniquement
   rumeurSmall: 3, // prix de cette rumeur
@@ -28,9 +32,13 @@ export function applySettingsToCosts(s: Record<string, number>) {
   COSTS.don = pick('don_cost', COSTS.don)
   COSTS.mairie = pick('mairie_cost', COSTS.mairie)
   COSTS.casinoMax = pick('casino_max', COSTS.casinoMax)
-  COSTS.casinoWinPct = pick('casino_win_pct', COSTS.casinoWinPct)
+  COSTS.casinoDoublePct = pick('casino_double_pct', COSTS.casinoDoublePct)
+  COSTS.casinoJackpotPct = pick('casino_jackpot_pct', COSTS.casinoJackpotPct)
+  COSTS.casinoJackpotMult = pick('casino_jackpot_mult', COSTS.casinoJackpotMult)
   COSTS.cimetiere = pick('cemetery_cost', COSTS.cimetiere)
   COSTS.tombCount = pick('tomb_count', COSTS.tombCount)
+  COSTS.resurrect = pick('resurrect_cost', COSTS.resurrect)
+  COSTS.resurrectMax = pick('resurrect_max', COSTS.resurrectMax)
   COSTS.mairieBoost = pick('mairie_boost', COSTS.mairieBoost)
   COSTS.rumeurSoloOnly = pick('rumeur_solo_only', COSTS.rumeurSoloOnly)
   COSTS.rumeurSmall = pick('rumeur_small_cost', COSTS.rumeurSmall)
