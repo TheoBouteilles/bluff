@@ -317,7 +317,7 @@ begin
   if v_int <> 4 then raise exception 'ÉCHEC [Poste à 2 Saboteurs] : % jeton(s) au lieu de 4 (5 - 1)', v_int; end if; ok := ok + 1;
 
   -- Mairie : la protection retire 1 voix contre soi (2 → 1), sans tout annuler ; puis 2 revotes au plus
-  r := pg_temp.mkroom('TQIC', 5); rid := r[1];
+  r := pg_temp.mkroom('TQIC', 5, '{"blank_vote_on": 0}'); rid := r[1];   -- sans vote blanc : 3 abstentions sur 5 au revote
   perform pg_temp.as_player(r[2]); perform public.start_game(rid);
   update public.rooms set phase = 'vote' where id = rid;
   insert into public.vote_tampering (room_id, round, player_id, kind, target_id) values (rid, 1, r[3], 'shield', null);
@@ -556,6 +556,41 @@ begin
   perform public.reset_room(rid);
   if (select revived_count from public.rooms where id = rid) <> 0 or exists (select 1 from public.resurrections where room_id = rid) then
     raise exception 'ÉCHEC [Résurrection] : non remise à zéro au retour au salon'; end if; ok := ok + 1;
+
+  ---------------------------------------------------------------------------
+  -- 18. Vote blanc (migration 0031) : plus de la moitié s'abstient → personne n'est éliminé
+  ---------------------------------------------------------------------------
+  r := pg_temp.mkroom('TQPA', 5); rid := r[1];
+  perform pg_temp.as_player(r[2]); perform public.start_game(rid);
+  perform pg_temp.set_role(r[2], 'saboteur_simple');
+  for i in 3..6 loop perform pg_temp.set_role(r[i], 'villageois_simple'); end loop;
+  update public.rooms set phase = 'vote' where id = rid;
+  insert into public.votes (room_id, round, voter_id, target_id) values
+    (rid, 1, r[2], r[3]), (rid, 1, r[3], r[2]), (rid, 1, r[4], null);   -- T3 vote blanc, T4 et T5 ne votent pas
+  perform public.resolve_vote(rid);
+  if not exists (select 1 from public.vote_results where room_id = rid and round = 1 and blank and blanks = 3
+                   and eliminated_id is null and not tied) then
+    raise exception 'ÉCHEC [vote blanc] : 3 abstentions sur 5 n''ont pas empêché l''élimination'; end if; ok := ok + 1;
+  if (select count(*) from public.players where room_id = rid and is_alive) <> 5 then
+    raise exception 'ÉCHEC [vote blanc] : un joueur a été éliminé'; end if; ok := ok + 1;
+  -- moitié pile (2 sur 4) : ce n'est pas une majorité, le plus voté est éliminé
+  update public.players set is_alive = false where id = r[6];
+  update public.rooms set phase = 'vote', round = 2 where id = rid;
+  insert into public.votes (room_id, round, voter_id, target_id) values
+    (rid, 2, r[3], r[2]), (rid, 2, r[4], r[2]), (rid, 2, r[5], null);   -- T1 ne vote pas
+  perform public.resolve_vote(rid);
+  if not exists (select 1 from public.vote_results where room_id = rid and round = 2 and not blank and blanks = 2 and eliminated_id = r[2]) then
+    raise exception 'ÉCHEC [vote blanc] : la moitié pile a empêché l''élimination'; end if; ok := ok + 1;
+  -- option désactivée : l'abstention ne compte plus
+  r := pg_temp.mkroom('TQPB', 5, '{"blank_vote_on": 0}'); rid := r[1];
+  perform pg_temp.as_player(r[2]); perform public.start_game(rid);
+  update public.rooms set phase = 'vote' where id = rid;
+  insert into public.votes (room_id, round, voter_id, target_id) values (rid, 1, r[2], r[3]);
+  perform public.resolve_vote(rid);
+  if not exists (select 1 from public.vote_results where room_id = rid and eliminated_id = r[3] and not blank) then
+    raise exception 'ÉCHEC [vote blanc] : option désactivée mais personne n''est éliminé'; end if; ok := ok + 1;
+  if public.game_param('blank_vote_on') <> 1 then
+    raise exception 'ÉCHEC [vote blanc] : option non activée par défaut'; end if; ok := ok + 1;
 
   raise exception 'TESTS OK : % vérifications réussies (transaction annulée)', ok;
 end $tests$;

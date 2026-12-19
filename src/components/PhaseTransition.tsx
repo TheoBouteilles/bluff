@@ -17,7 +17,7 @@ type Props = {
   players: Player[]
   deaths?: string[] | null // aube : joueurs morts cette nuit (null = pas encore connu)
   revived?: string[] // aube : joueurs ressuscités cette nuit (0030)
-  eliminated?: { id: string | null; team: string | null } | null // résultat du vote (null = pas encore connu)
+  eliminated?: { id: string | null; team: string | null; blank?: boolean } | null // résultat du vote (null = pas encore connu)
   runoffNames?: string[]
   winner?: string | null
   onDone: () => void
@@ -120,7 +120,7 @@ export default function PhaseTransition({ kind, round, players, deaths, revived 
           <Px name={`team_${eliminated?.team}_s`} scale={2} />
           <span>C’était <strong className={team.text}>{eliminated?.team === 'solitaires' ? 'un Solitaire' : eliminated?.team === 'saboteurs' ? 'un Saboteur' : 'un Villageois'}</strong>.</span>
         </span>
-      ) : eliminated == null ? null : p ? null : 'Les voix se sont dispersées.'
+      ) : eliminated == null ? null : p ? null : eliminated.blank ? '🕊️ Le vote blanc l’emporte.' : 'Les voix se sont dispersées.'
       break
     }
     case 'ended': {

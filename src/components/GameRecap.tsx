@@ -149,7 +149,7 @@ export default function GameRecap({ recap, players, meId, debug = false }: Props
                   ))}
                   {vote && (
                     <p className="mt-1 border-t border-night-3 pt-1.5">
-                      🗳 Vote : {vote.eliminated_id ? <><Name id={vote.eliminated_id} /> éliminé{vote.eliminated_team && <> ({teamLabel(vote.eliminated_team)})</>}</> : 'personne n’est éliminé'}
+                      🗳 Vote : {vote.eliminated_id ? <><Name id={vote.eliminated_id} /> éliminé{vote.eliminated_team && <> ({teamLabel(vote.eliminated_team)})</>}</> : vote.blank ? 'personne n’est éliminé (vote blanc)' : 'personne n’est éliminé'}
                       {vote.runoffs > 0 && <span className="text-mist-d"> · {vote.runoffs} revote{vote.runoffs > 1 ? 's' : ''}{vote.drawn ? ', tirage au sort' : ''}</span>}.
                     </p>
                   )}

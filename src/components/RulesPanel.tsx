@@ -97,6 +97,7 @@ export default function RulesPanel({ settings }: Props) {
         <List items={[
           'Les voix sont publiques après le dépouillement, les votes individuels restent secrets.',
           'Les trucages de la Mairie ne comptent qu’au premier dépouillement, pas lors des revotes.',
+          ...(s('blank_vote_on') === 1 ? ['Vote blanc : s’abstenir (ou ne pas voter) compte comme un vote blanc. Si plus de la moitié des votants votent blanc, personne n’est éliminé.'] : []),
           s('vote_runoff_max') > 0
             ? `En cas d’égalité, on revote entre les ex æquo (jusqu’à ${s('vote_runoff_max')} fois), puis tirage au sort.`
             : 'En cas d’égalité, personne n’est éliminé.',

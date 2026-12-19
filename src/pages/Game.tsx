@@ -311,7 +311,7 @@ export default function Game() {
           players={players}
           deaths={report ? report.deaths.map((d) => d.player_id) : null}
           revived={report?.revived ?? []}
-          eliminated={resultOfRound ? { id: resultOfRound.eliminated_id, team: resultOfRound.eliminated_team } : null}
+          eliminated={resultOfRound ? { id: resultOfRound.eliminated_id, team: resultOfRound.eliminated_team, blank: resultOfRound.blank } : null}
           runoffNames={room.vote_candidates?.map((id) => players.find((p) => p.id === id)?.nickname ?? '?')}
           winner={room.winner}
           onDone={closeTransition}
@@ -434,6 +434,7 @@ export default function Game() {
           others={alivePlayers.filter((p) => p.id !== tId && (!room.vote_candidates || room.vote_candidates.includes(p.id)))}
           runoff={room.vote_candidates ? { step: room.vote_step, names: room.vote_candidates.map((id) => players.find((p) => p.id === id)?.nickname ?? '?') } : undefined}
           choice={voteChoices.choices[tId]}
+          blankVote={(cfg.settings.blank_vote_on ?? 1) === 1}
           onVote={castVote}
           onCancel={unvote}
         />

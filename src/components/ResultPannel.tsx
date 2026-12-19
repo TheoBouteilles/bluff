@@ -40,12 +40,14 @@ export default function ResultPanel({ result, players }: Props) {
           </>
         ) : (
           <p className="mt-2 text-mist">
-            {result.tied ? 'Égalité : personne n’est éliminé.' : 'Aucun vote exprimé : personne n’est éliminé.'}
+            {result.blank
+              ? <>🕊️ <strong className="text-paper">Le vote blanc l’emporte</strong> : plus de la moitié du village s’est abstenue, personne n’est éliminé.</>
+              : result.tied ? 'Égalité : personne n’est éliminé.' : 'Aucun vote exprimé : personne n’est éliminé.'}
           </p>
         )}
       </section>
 
-      {tally.length > 0 && (
+      {(tally.length > 0 || (result.blanks ?? 0) > 0) && (
         <section className={`${panelClass} p-4`}>
           <h2 className="text-lg font-bold text-paper">Voix reçues</h2>
           <ul className="mt-2 flex flex-col gap-1">
@@ -55,6 +57,12 @@ export default function ResultPanel({ result, players }: Props) {
                 <span className="text-gold">{n} voix</span>
               </li>
             ))}
+            {(result.blanks ?? 0) > 0 && (
+              <li className="flex justify-between text-mist-d">
+                <span>🕊️ Votes blancs</span>
+                <span>{result.blanks}</span>
+              </li>
+            )}
           </ul>
           <p className="mt-2 text-xs text-mist-d">Les votes restent secrets : seul le total par joueur est public.</p>
         </section>

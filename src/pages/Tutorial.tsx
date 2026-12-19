@@ -102,7 +102,7 @@ const STEPS: Step[] = [
     title: 'Le vote',
     body: (
       <>
-        <P>Chacun vote <B>en secret</B> (ou s’abstient). Le plus voté est éliminé et seul son <B>camp</B> est révélé.</P>
+        <P>Chacun vote <B>en secret</B> (ou vote blanc). Le plus voté est éliminé et seul son <B>camp</B> est révélé ; si la majorité vote blanc, personne ne part.</P>
         <P>En cas d’égalité, on revote entre les ex æquo. L’hôte passe à la suite quand tout le monde a validé.</P>
       </>
     ),

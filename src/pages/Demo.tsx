@@ -89,6 +89,7 @@ export default function Demo() {
       <DayPanel players={players} report={{ location: 'casino', present: [], result: { casino: { stake: 3, won: true, mult: 5, jackpot: true } }, closed_next: [], cry: false, killed: false, deaths: [], revived: ['p1'] }} />
       <DayPanel players={players} report={{ location: 'poste_garde', present: [], result: {}, closed_next: [], cry: false, killed: false, deaths: [] }} />
       <ResultPanel players={players} result={{ room_id: 'r', round: 2, eliminated_id: 'p3', eliminated_team: 'saboteurs', tied: false, tally: { p3: 4, p1: 2 }, runoffs: 0, drawn: false }} />
+      <ResultPanel players={players} result={{ room_id: 'r', round: 3, eliminated_id: null, eliminated_team: null, tied: false, tally: { p1: 1, p2: 1 }, runoffs: 0, drawn: false, blanks: 4, blank: true }} />
       <EndPanel demoRecap={demoRecap} meId={me.id} winner="villageois" players={players} roles={players.map((p, i) => ({ player_id: p.id, role_id: i % 3 === 0 ? 'saboteur_simple' : 'villageois_simple', team: i % 3 === 0 ? 'saboteurs' : 'villageois' }))} />
     </Screen>
     </VillagersProvider>

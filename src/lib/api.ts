@@ -107,6 +107,8 @@ export type VoteResult = {
   tally: Record<string, number>
   runoffs: number
   drawn: boolean
+  blanks?: number // abstentions (public, 0031)
+  blank?: boolean // vote blanc majoritaire : personne n'est éliminé
 }
 export type FinalRole = { player_id: string; role_id: string; team: string; solo_won?: boolean; side?: string | null }
 
@@ -249,7 +251,7 @@ export type RecapNight = {
 export type GameRecap = {
   players: RecapPlayer[]
   nights: RecapNight[]
-  votes: { round: number; eliminated_id: string | null; eliminated_team: string | null; tally: Record<string, number>; tied: boolean; runoffs: number; drawn: boolean }[]
+  votes: { round: number; eliminated_id: string | null; eliminated_team: string | null; tally: Record<string, number>; tied: boolean; runoffs: number; drawn: boolean; blank?: boolean }[]
 }
 export const getGameRecap = (roomId: string) => rpc<GameRecap>('get_game_recap', { p_room_id: roomId })
 

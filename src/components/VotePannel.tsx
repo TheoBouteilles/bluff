@@ -8,6 +8,7 @@ type Props = {
   others: Player[] // joueurs vivants autres que player
   runoff?: { step: number; names: string[] } // départage après une égalité
   choice: string | null | undefined // undefined = pas encore voté, null = abstention
+  blankVote?: boolean // réglage « Vote blanc » : une majorité d'abstentions n'élimine personne
   onVote: (targetId: string | null) => Promise<void> | void // valide le vote
   onCancel: () => Promise<void> | void // « Retour »
 }
@@ -19,7 +20,7 @@ const chip = (active: boolean) =>
       : 'border-night-3 bg-night-2 hover:border-gold'
   }`
 
-export default function VotePanel({ player, others, runoff, choice, onVote, onCancel }: Props) {
+export default function VotePanel({ player, others, runoff, choice, blankVote = true, onVote, onCancel }: Props) {
   const [draft, setDraft] = useState<string | null | undefined>(undefined)
   const [busy, setBusy] = useState(false)
   const validated = choice !== undefined
@@ -53,7 +54,7 @@ export default function VotePanel({ player, others, runoff, choice, onVote, onCa
       )}
       <p className="font-sans text-sm text-mist-d">
         {player.is_bot ? `Vote de ${player.nickname} (bot) : ` : ''}
-        Qui veux-tu éliminer ? Ton vote est secret. Le plus voté est éliminé ; en cas d’égalité, on revote entre les ex æquo.
+        Qui veux-tu éliminer ? Ton vote est secret. Le plus voté est éliminé ; en cas d’égalité, on revote entre les ex æquo.{blankVote ? ' Si plus de la moitié vote blanc, personne n’est éliminé.' : ''}
       </p>
       <div className="grid grid-cols-1 gap-2">
         {others.map((p) => (
@@ -64,7 +65,7 @@ export default function VotePanel({ player, others, runoff, choice, onVote, onCa
         ))}
         <button type="button" onClick={() => pick(null)} className={chip(current === null)}>
           <span className="text-xl">🕊️</span>
-          <span className="font-semibold">S’abstenir</span>
+          <span className="font-semibold">{blankVote ? 'Voter blanc' : 'S’abstenir'}</span>
         </button>
       </div>
       {validated ? (

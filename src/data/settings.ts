@@ -97,6 +97,10 @@ export const SETTING_GROUPS: SettingGroup[] = [
         hint: 'Puis tirage au sort. 0 = égalité, personne n’est éliminé',
       },
       {
+        key: 'blank_vote_on', label: 'Vote blanc', min: 0, max: 1, default: 1, format: yesNo,
+        hint: 'Oui : si plus de la moitié des votants s’abstiennent, personne n’est éliminé',
+      },
+      {
         key: 'sudden_death_on', label: 'Mort subite à égalité', min: 0, max: 1, default: 1, format: yesNo,
         hint: 'Oui : à égalité Saboteurs / autres, la partie continue un vote. Non : les Saboteurs gagnent',
       },
